@@ -10,9 +10,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe());
   app.useGlobalInterceptors(new LoggingInterceptor());
-  app.enableCors({ origin: true, credentials: true });
+  app.enableCors({ origin: (process.env.CORS_ORIGIN ?? (process.env.NODE_ENV !== 'production' ? 'http://localhost:3000' : '')).split(',').map(origin => origin.trim()).filter(Boolean), credentials: true });
 
-  app.use(graphqlUploadExpress({ maxFileSize: 150000000, maxFiles: 10 }));
+  app.use(graphqlUploadExpress({ maxFileSize: 10 * 1024 * 1024, maxFiles: 10 }));
   app.use('/uploads', express.static('./uploads'));
 
   app.useWebSocketAdapter(new WsAdapter(app));

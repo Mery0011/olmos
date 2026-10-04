@@ -86,3 +86,39 @@ Limitations and unrelated issues left unchanged:
 - Initial Jest execution could not load the existing ESM uuid dependency. The focused test mocks only UUID generation, which it does not exercise; runtime UUID behavior was not changed. Existing ts-jest hybrid-module warnings remain.
 - Remaining repository matches are in historical docs, AGENTS.md, the backend-migration skill, the valid strictPropertyInitialization compiler option, and dependency metadata in package-lock.json. These are outside the agreed backend zero-leftover check.
 - Live GraphQL/HTTP/database integration was not exercised; focused tests use local schema validation and mocked persistence.
+
+## 2026-10-05 — API security and cleanup pass
+
+- JWT signing now explicitly selects `_id`, `memberType`, `memberStatus`, `memberNick`, `memberFullName`, and `memberImage`. Passwords, phone, address/description, authentication metadata, counters/rank, timestamps, document internals and any other member fields are excluded. Standard JWT issuance/expiry claims still come from JwtService.
+- Removed member-bearing console logs and database error-detail logs that could contain submitted data. The global interceptor logs GraphQL field names and response timing rather than request/response bodies; global GraphQL errors are no longer printed.
+- Product owner/admin updates use an explicit whitelist and `$set`; computed soldAt/deletedAt override client input. Ownership, counters, rank and arbitrary update operators cannot enter the update document.
+- Member updates explicitly whitelist profile fields; self-service cannot set roles/status/counters/rank. Existing admin flows retain memberType/memberStatus writes; counters/rank remain internal because the existing admin DTO exposes neither.
+- Shared escapeRegExp protects all four user-text regex construction sites (product, agents, admin members, articles). Comment search has no user-text regex construction.
+- Missing single items and unmatched update/delete targets now use NotFoundException. Login uses UnauthorizedException for missing/deleted accounts or wrong passwords, ForbiddenException for blocked accounts. Disallowed follow requests use BadRequestException. Message texts are unchanged; ambiguous internal/create failures remain server errors.
+- Aggregate list queries return `{ list: [], metaCounter: [] }` when no aggregate wrapper exists; existing wrappers and total counters remain intact. Favorites/history also tolerate absent wrappers.
+- CORS uses trimmed comma-separated CORS_ORIGIN entries, defaults to localhost:3000 outside production, and permits no browser origins when unset in production. GraphQL playground/introspection are disabled in production.
+- Upload middleware limits each file to 10 MiB (10 * 1024 * 1024 bytes) and preserves the existing 10-file request limit and format validation.
+- Added root `.env.example` with placeholder values for all seven environment variables read by API/batch: NODE_ENV, PORT_API, PORT_BATCH, CORS_ORIGIN, MONGO_DEV, MONGO_PROD, SECRET_TOKEN. No real environment file or secret was read or modified.
+
+Files changed (API paths relative to `apps/olmos-api/src`):
+
+| Area | Files |
+| --- | --- |
+| Authentication/logging | `components/auth/auth.service.ts`; `components/auth/guards/auth.guard.ts`, `roles.guard.ts`, `without.guard.ts`; `components/member/member.resolver.ts`; `libs/interceptor/Logging.interceptor.ts` |
+| Services | `components/product/product.service.ts`, `member/member.service.ts`, `board-article/board-article.service.ts`, `comment/comment.service.ts`, `follow/follow.service.ts`, `like/like.service.ts`, `view/view.service.ts` |
+| Configuration | `libs/config.ts`, `main.ts`, `app.module.ts`; root `.env.example` |
+| Tests/handoff | `components/auth/hardening.spec.ts`; `docs/ai/COMPLETED_TASKS.md` |
+
+Validation: both requested `npx tsc ... --noEmit` checks and both `npx nest build ...` commands passed. Focused hardening plus existing product tests passed: 2 suites, 12 tests. Tests cover payload selection, owner/admin product protection and computed timestamps, member write permissions, literal regex matching, empty aggregate lists, credential/block exceptions and single-item not-found behavior. `git diff --check` passed. Static checks confirmed environment-example coverage and unchanged domain schema/DTO/enum and operation files. Existing ts-jest hybrid-module warnings remain. Live database/HTTP/CORS/upload integration was not exercised.
+
+Payload consumer audit: guards read memberType, resolvers/decorator callers read `_id` and memberNick, and WebSocket logic reads memberNick and broadcasts the decoded payload. No backend consumer explicitly requires a removed claim. The decorator adds authorization from the request header separately. Frontends decoding JWT or using WebSocket memberData must use member queries for removed fields. Existing issued tokens retain their previous payload until expiry; no token revocation was performed.
+
+Frontend effects: regex-looking searches now mean literal text; self-update role/status writes are ignored; product counters/ownership and lifecycle timestamps cannot be client-controlled. Errors retain Message text but may have different GraphQL codes. Configure production CORS_ORIGIN for actual frontend origins. Production schema inspection/playground is unavailable, and uploads above 10 MiB are rejected.
+
+Remaining findings, deliberately not changed:
+
+- Member password updates are still stored without hashing; signup hashes passwords, but the profile/admin update flows do not.
+- Guards trust token status/roles until expiry and do not reread current database account status. JWT verification failures still propagate library errors.
+- The upload target is interpolated into a filesystem path without an explicit destination allow-list. Existing validation checks extensions rather than enforcing the imported MIME allow-list or inspecting image contents. Source-stream size errors and partial-file cleanup need a separate upload-flow review; the multi-upload resolver catches failures and can return partial results.
+- Signup still accepts the existing memberType field; article/comment updates still use their existing raw-input flows. No additional operation or permission redesign was included.
+- JWT secret configuration has no startup validation. Pagination/search-length limits, dynamic stats-key validation and WebSocket message logging were not changed.

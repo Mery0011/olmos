@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { escapeRegExp } from '../../libs/config';
+import { BadRequestException, Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article';
 import { Model, ObjectId, Schema } from 'mongoose';
@@ -36,7 +37,6 @@ export class BoardArticleService {
 
             return result;
         } catch (err) {
-            console.log('Error, Service.model:', (err as Error).message);
             throw new BadRequestException(Message.CREATE_FAILED);
         }
     }
@@ -49,7 +49,7 @@ export class BoardArticleService {
         };
 
         const targetBoardArticle: BoardArticle | null = await this.boardArticleModel.findOne(search).lean().exec();
-        if (!targetBoardArticle) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        if (!targetBoardArticle) throw new NotFoundException(Message.NO_DATA_FOUND);
         if (memberId) {
             const viewInput = { memberId: memberId, viewRefId: articleId, viewGroup: ViewGroup.ARTICLE };
             const newView = await this.viewService.recordView(viewInput);
@@ -84,7 +84,7 @@ export class BoardArticleService {
             )
             .exec();
 
-        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+        if (!result) throw new NotFoundException(Message.UPDATE_FAILED);
         if (articleStatus === BoardArticleStatus.DELETE) {
             await this.memberService.memberStatsEditor({
                 _id: memberId,
@@ -102,11 +102,10 @@ export class BoardArticleService {
         const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
 
         if (articleCategory) match.articleCategory = articleCategory;
-        if (text) match.articleTitle = { $regex: new RegExp(text, 'i') };
+        if (text) match.articleTitle = { $regex: new RegExp(escapeRegExp(text), 'i') };
         if (input.search?.memberId) {
             match.memberId = shapeIntoMongoObjectId(input.search.memberId);
         }
-        console.log('match:', match);
 
         const result: BoardArticles[] = await this.boardArticleModel
             .aggregate([
@@ -126,16 +125,15 @@ export class BoardArticleService {
                 },
             ])
             .exec();
-        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-        return result[0];
+        return result[0] ?? { list: [], metaCounter: [] };
     }
 
     public async likeTargetBoardArticle(memberId: ObjectId, likeRefId: ObjectId): Promise<BoardArticle> {
         const target: BoardArticle | null = await this.boardArticleModel
             .findOne({ _id: likeRefId, articleStatus: BoardArticleStatus.ACTIVE })
             .exec();
-        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        if (!target) throw new NotFoundException(Message.NO_DATA_FOUND);
 
         const input: LikeInput = {
             memberId: memberId,
@@ -176,9 +174,8 @@ export class BoardArticleService {
                 },
             ])
             .exec();
-        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-        return result[0];
+        return result[0] ?? { list: [], metaCounter: [] };
     }
     public async updateBoardArticleByAdmin(
         input: BoardArticleUpdate,
@@ -190,7 +187,7 @@ export class BoardArticleService {
                 new: true,
             })
             .exec();
-        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+        if (!result) throw new NotFoundException(Message.UPDATE_FAILED);
 
         if (articleStatus === BoardArticleStatus.DELETE) {
             await this.memberService.memberStatsEditor({
@@ -209,7 +206,7 @@ export class BoardArticleService {
 
         const result = await this.boardArticleModel.findOneAndDelete(search).exec();
 
-        if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
+        if (!result) throw new NotFoundException(Message.REMOVE_FAILED);
 
         return result;
     }

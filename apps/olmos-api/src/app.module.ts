@@ -14,7 +14,8 @@ import { SocketModule } from './socket/socket.module';
     ConfigModule.forRoot(),
     GraphQLModule.forRoot({
       driver: ApolloDriver,
-      playground: true,
+      playground: process.env.NODE_ENV !== 'production',
+      introspection: process.env.NODE_ENV !== 'production',
       uploads: false,
       autoSchemaFile: true,
       formatError: (error: T) => {
@@ -23,7 +24,6 @@ import { SocketModule } from './socket/socket.module';
           message:
             error?.extensions?.exception?.response?.message || error?.extensions?.response?.message || error?.message,
         };
-        console.log('GRAPHQL GLOBAL ERR:', graphQLFormattedError);
         return graphQLFormattedError;
       },
 

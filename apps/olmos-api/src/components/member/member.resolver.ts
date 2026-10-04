@@ -38,7 +38,6 @@ export class MemberResolver {
     @Query(() => String)
     public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
         console.log('Query: checkAuth');
-        console.log('memberNick:', memberNick);
         return `Hi ${memberNick}`;
     }
     @Roles(MemberType.USER, MemberType.AGENT)
@@ -119,7 +118,6 @@ export class MemberResolver {
 
         if (!filename) throw new Error(Message.UPLOAD_FAILED);
 
-        console.log('DEBUG mimetype:', mimetype, 'filename:', filename);
 
         // Check image extension
         const extension = path.extname(filename).toLowerCase();
@@ -161,7 +159,6 @@ export class MemberResolver {
                 try {
                     const { filename, mimetype, encoding, createReadStream } = await img;
 
-                    console.log('DEBUG mimetype:', mimetype, 'filename:', filename);
 
                     // Check image extension
                     const extension = path.extname(filename).toLowerCase();

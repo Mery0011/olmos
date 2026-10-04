@@ -16,20 +16,17 @@ export class LoggingInterceptor implements NestInterceptor {
         } else if (requestType === 'graphql') {
             /* (1) Print Request */
             const gqlContext = GqlExecutionContext.create(context);
-            this.logger.log(`${this.stringify(gqlContext.getContext().req.body)}`, `REQUEST`);
+            this.logger.log(gqlContext.getInfo().fieldName, 'REQUEST');
         }
 
         /* (2) Errors handling via GraphQL */
         /* (3) No Errors, giving Response below*/
         return next.handle().pipe(
-            tap((context) => {
+            tap(() => {
                 const responseTime = Date.now() - recordTime;
-                this.logger.log(`${this.stringify(context)} - ${responseTime}ms \n\n`, `RESPONSE`);
+                this.logger.log(`${responseTime}ms`, 'RESPONSE');
             }),
         );
     }
 
-    private stringify(context: ExecutionContext): string {
-        return JSON.stringify(context).slice(0, 75);
-    }
 }

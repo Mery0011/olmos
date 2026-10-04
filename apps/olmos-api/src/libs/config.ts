@@ -142,3 +142,5 @@ export const lookupVisit = {
         as: 'visitedProduct.memberData',
     },
 };
+
+export const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -26,7 +26,6 @@ export class LikeService {
             try {
                 await this.likeModel.create(input);
             } catch (err) {
-                console.log('Error, Service.model:', (err as Error).message);
                 throw new BadRequestException(Message.CREATE_FAILED);
             }
         }
@@ -74,8 +73,8 @@ export class LikeService {
             ])
             .exec();
         //  console.log("data:", data)
-        const result: Products = { list: [], metaCounter: data[0].metaCounter };
-        result.list = data[0].list.map((ele) => ele.favoriteProduct);
+        const result: Products = { list: [], metaCounter: data[0]?.metaCounter ?? [] };
+        result.list = (data[0]?.list ?? []).map((ele) => ele.favoriteProduct);
 
         return result;
     }

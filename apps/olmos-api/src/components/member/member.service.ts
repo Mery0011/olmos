@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { escapeRegExp } from '../../libs/config';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException, ForbiddenException, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member';
@@ -34,7 +35,6 @@ export class MemberService {
             result.accessToken = await this.authService.createToken(result);
             return result;
         } catch (err) {
-            console.log('Error, Service.model:', (err as Error).message);
             throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
         }
     }
@@ -46,12 +46,12 @@ export class MemberService {
             .select('+memberPassword')
             .exec();
         if (!response || response.memberStatus === MemberStatus.DELETE) {
-            throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
+            throw new UnauthorizedException(Message.NO_MEMBER_NICK);
         } else if (response.memberStatus === MemberStatus.BLOCK) {
-            throw new InternalServerErrorException(Message.BLOCKED_USER);
+            throw new ForbiddenException(Message.BLOCKED_USER);
         }
         const isMatch = await this.authService.comparePasswords(input.memberPassword, response.memberPassword);
-        if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+        if (!isMatch) throw new UnauthorizedException(Message.WRONG_PASSWORD);
         response.accessToken = await this.authService.createToken(response);
         return response;
     }
@@ -64,11 +64,11 @@ export class MemberService {
                     _id: memberId,
                     memberStatus: MemberStatus.ACTIVE,
                 },
-                input,
+                { $set: this.buildMemberUpdate(input) },
                 { new: true },
             )
             .exec();
-        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+        if (!result) throw new NotFoundException(Message.UPDATE_FAILED);
 
         result.accessToken = await this.authService.createToken(result);
         return result;
@@ -86,7 +86,7 @@ export class MemberService {
             .findOne(search)
             .lean()
             .exec();
-        if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        if (!targetMember) throw new NotFoundException(Message.NO_DATA_FOUND);
 
         if (memberId) {
             const viewInput: ViewInput = {
@@ -129,8 +129,7 @@ export class MemberService {
         const match: T = { memberType: MemberType.AGENT, memberStatus: MemberStatus.ACTIVE };
         const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
 
-        if (text) match.memberNick = { $regex: new RegExp(text, 'i') };
-        console.log('match:', match);
+        if (text) match.memberNick = { $regex: new RegExp(escapeRegExp(text), 'i') };
 
         const result = await this.memberModel
             .aggregate([
@@ -148,14 +147,13 @@ export class MemberService {
                 },
             ])
             .exec();
-        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-        return result[0];
+        return result[0] ?? { list: [], metaCounter: [] };
     }
 
 
     public async likeTargetMember(memberId: ObjectId, likeRefId: ObjectId): Promise<Member> {
         const target: Member | null = await this.memberModel.findOne({ _id: likeRefId, memberStatus: MemberStatus.ACTIVE }).exec();
-        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        if (!target) throw new NotFoundException(Message.NO_DATA_FOUND);
 
         const input: LikeInput = {
             memberId: memberId,
@@ -178,8 +176,7 @@ export class MemberService {
 
         if (memberStatus) match.memberStatus = memberStatus;
         if (memberType) match.memberType = memberType;
-        if (text) match.memberNick = { $regex: new RegExp(text, 'i') };
-        console.log('match:', match);
+        if (text) match.memberNick = { $regex: new RegExp(escapeRegExp(text), 'i') };
 
         const result = await this.memberModel
             .aggregate([
@@ -193,14 +190,26 @@ export class MemberService {
                 },
             ])
             .exec();
-        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-        return result[0];
+        return result[0] ?? { list: [], metaCounter: [] };
     }
 
     public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
-        const result = await this.memberModel.findOneAndUpdate({ _id: input._id }, input, { new: true }).exec();
-        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+        const result = await this.memberModel.findOneAndUpdate({ _id: input._id }, { $set: this.buildMemberUpdate(input, true) }, { new: true }).exec();
+        if (!result) throw new NotFoundException(Message.UPDATE_FAILED);
         return result;
+    }
+
+    private buildMemberUpdate(input: MemberUpdate, admin = false): T {
+        const fields: (keyof MemberUpdate)[] = [
+            'memberPhone', 'memberNick', 'memberPassword', 'memberFullName',
+            'memberImage', 'memberAddress', 'memberDesc',
+        ];
+        if (admin) fields.push('memberType', 'memberStatus');
+        const update: T = {};
+        for (const field of fields) {
+            if (Object.prototype.hasOwnProperty.call(input, field) && input[field] !== undefined) update[field] = input[field];
+        }
+        return update;
     }
 
     public async memberStatsEditor(input: StatisticModifier): Promise<Member | null> {

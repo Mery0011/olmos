@@ -1,6 +1,6 @@
 import {
     BadRequestException,
-    Injectable,
+    Injectable, NotFoundException,
     InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -32,7 +32,6 @@ export class CommentService {
         try {
             result = await this.commentModel.create(input);
         } catch (err) {
-            console.log('Error, Service.model:', err);
             throw new BadRequestException(Message.CREATE_FAILED);
         }
 
@@ -79,7 +78,7 @@ export class CommentService {
                 },
             )
             .exec();
-        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+        if (!result) throw new NotFoundException(Message.UPDATE_FAILED);
         return result;
     }
 
@@ -109,14 +108,13 @@ export class CommentService {
                 },
             ])
             .exec();
-        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-        return result[0];
+        return result[0] ?? { list: [], metaCounter: [] };
     }
 
     public async removeCommentByAdmin(input: ObjectId): Promise<Comment> {
         const result = await this.commentModel.findByIdAndDelete(input).exec();
-        if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
+        if (!result) throw new NotFoundException(Message.REMOVE_FAILED);
         return result;
     }
 }

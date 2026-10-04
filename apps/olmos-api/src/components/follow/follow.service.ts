@@ -1,7 +1,7 @@
 import {
     BadRequestException,
-    Injectable,
-    InternalServerErrorException,
+    Injectable, NotFoundException,
+
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
@@ -22,11 +22,11 @@ export class FollowService {
     public async subscribe(followerId: ObjectId, followingId: ObjectId): Promise<Follower> {
         // eslint-disable-next-line @typescript-eslint/no-base-to-string
         if (followerId.toString() === followingId.toString()) {
-            throw new InternalServerErrorException(Message.SELF_SUBSCRIPTION_DENIED);
+            throw new BadRequestException(Message.SELF_SUBSCRIPTION_DENIED);
         }
 
         const targetMember = await this.memberService.getMember(null, followingId);
-        if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        if (!targetMember) throw new NotFoundException(Message.NO_DATA_FOUND);
 
         const result = await this.registerSubscription(followerId, followingId);
 
@@ -54,7 +54,6 @@ export class FollowService {
                 followerId: followerId,
             });
         } catch (err) {
-            console.log('Error, Service.model:', err instanceof Error ? err.message : err);
             throw new BadRequestException(Message.CREATE_FAILED);
         }
     }
@@ -64,7 +63,7 @@ export class FollowService {
         followingId: ObjectId,
     ): Promise<Follower> {
         const targetMember = await this.memberService.getMember(null, followingId);
-        if (!targetMember) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        if (!targetMember) throw new NotFoundException(Message.NO_DATA_FOUND);
 
         const result = await this.followModel
             .findOneAndDelete({
@@ -72,7 +71,7 @@ export class FollowService {
                 followerId: followerId,
             })
             .exec();
-        if (!result) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        if (!result) throw new NotFoundException(Message.NO_DATA_FOUND);
 
         await this.memberService.memberStatsEditor({
             _id: followerId,
@@ -93,9 +92,8 @@ export class FollowService {
         input: FollowInquiry,
     ): Promise<Followings> {
         const { page, limit, search } = input;
-        if (!search?.followerId) throw new InternalServerErrorException(Message.BAD_REQUEST);
+        if (!search?.followerId) throw new BadRequestException(Message.BAD_REQUEST);
         const match: T = { followerId: search?.followerId };
-        console.log('match:', match);
 
         const result: Followings[] = await this.followModel
             .aggregate([
@@ -120,8 +118,7 @@ export class FollowService {
             ])
             .exec();
 
-        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-        return result[0];
+        return result[0] ?? { list: [], metaCounter: [] };
     }
 
     public async getMemberFollowers(
@@ -129,10 +126,9 @@ export class FollowService {
         input: FollowInquiry,
     ): Promise<Followers> {
         const { page, limit, search } = input;
-        if (!search?.followingId) throw new InternalServerErrorException(Message.BAD_REQUEST);
+        if (!search?.followingId) throw new BadRequestException(Message.BAD_REQUEST);
 
         const match: T = { followingId: search?.followingId };
-        console.log('match:', match);
 
         const result: Followers[] = await this.followModel
             .aggregate([
@@ -156,8 +152,7 @@ export class FollowService {
                 },
             ])
             .exec();
-        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-        return result[0];
+        return result[0] ?? { list: [], metaCounter: [] };
     }
 }
