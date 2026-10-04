@@ -40,3 +40,49 @@ The rename commit reports 89 changed files, 34 insertions and 34 deletions, incl
 | Live GraphQL schema / MongoDB contents | Not inspected |
 
 Existing e2e tests cover welcome endpoints; they do not establish product migration correctness. Batch e2e currently has no teardown hook, unlike API e2e. Avoid using `npm run lint` as a read-only check: its script includes `--fix`.
+
+## 2026-10-05 — Gold jewelry product-domain migration
+
+This entry supersedes the earlier snapshot's pending backend domain migration. Frontend and stored-data migration remain pending.
+
+- Renamed catalog module/resolver/service, DTO files, enum file and schema to Product/Products; updated GraphQL operations and productId arguments. getFavorites/getVisited retain their names and pagination shape.
+- Added registered jewelry type/material/karat/gender enums, required material/karat/gender/weight fields and optional update fields. Retained status/counter defaults; removed real-estate fields and filters.
+- Added material/karat/gender filters, inclusive fractional-gram weight ranges, weight sorting and admin productTypeList filtering. Preserved regex, error handling and update behavior.
+- Changed model/collection to Product/products and the unique index to type/material/karat/title/price. Updated notifications, social groups/lookups, memberProducts counters and batch consumers. Roles, ownership, ranking formulas and schedules remain unchanged.
+- Corrected the article resolver's stale catalog log label to getBoardArticle.
+
+Changed files (current paths):
+
+| Area | Files |
+| --- | --- |
+| API catalog | `components/product/product.module.ts`, `product.resolver.ts`, `product.service.ts`, `product.service.spec.ts` |
+| API DTOs | `libs/dto/product/product.ts`, `product.input.ts`, `product.update.ts`; `libs/dto/member/member.ts` |
+| API enums/config | `libs/enums/product.enum.ts`, `comment.enum.ts`, `like.enum.ts`, `notification.enum.ts`, `view.enum.ts`; `libs/config.ts` |
+| API schemas | `schemas/Product.model.ts`, `Member.model.ts`, `Notification.model.ts` |
+| API integration | `components/components.module.ts`; `comment/comment.module.ts`, `comment.service.ts`; `like/like.service.ts`; `view/view.service.ts`; `board-article/board-article.resolver.ts` |
+| Batch | `src/batch.module.ts`, `batch.service.ts`, `batch.controller.ts`, `lib/config.ts` |
+| Handoff | `docs/ai/COMPLETED_TASKS.md` |
+
+API paths in this table are relative to `apps/olmos-api/src`; batch paths are relative to `apps/olmos-batch`. Old catalog paths are removed through renaming. The member statistics editor already uses a dynamic targetKey, so its implementation needed no change; callers now supply memberProducts.
+
+Validation:
+
+| Command/check | Result |
+| --- | --- |
+| `npx tsc -p apps/olmos-api/tsconfig.app.json --noEmit` | Passed, including after adding tests |
+| `npx tsc -p apps/olmos-batch/tsconfig.app.json --noEmit` | Passed |
+| `npx nest build olmos-api` | Passed |
+| `npx nest build olmos-batch` | Passed |
+| `npx jest --runInBand --runTestsByPath apps/olmos-api/src/components/product/product.service.spec.ts` | 5 tests passed: required fields/defaults/index, combined filters, admin filter, favorites and visited joins |
+| Case-insensitive `propert|square|barter|bedrooms|location` scan of both apps, plus filename scan | No matches |
+| `git diff --check` | Passed |
+
+Decisions: weight bounds use GraphQL Number/Float to accept fractional grams; no new positivity rules or unrelated validators were introduced. Schema remains under src/schemas as explicitly requested. This is a direct API/model replacement with no compatibility aliases and no stored-data conversion.
+
+Limitations and unrelated issues left unchanged:
+
+- Old client operations, existing collection data, member counter keys, notification IDs and stored social group values require a separate coordinated migration. No database connection, data migration, deployment or frontend work occurred.
+- Existing agent update logic computes soldAt/deletedAt locally but passes input directly to persistence; this behavior was preserved. Existing regex construction, dynamic statistics keys and update whitelisting were not refactored.
+- Initial Jest execution could not load the existing ESM uuid dependency. The focused test mocks only UUID generation, which it does not exercise; runtime UUID behavior was not changed. Existing ts-jest hybrid-module warnings remain.
+- Remaining repository matches are in historical docs, AGENTS.md, the backend-migration skill, the valid strictPropertyInitialization compiler option, and dependency metadata in package-lock.json. These are outside the agreed backend zero-leftover check.
+- Live GraphQL/HTTP/database integration was not exercised; focused tests use local schema validation and mocked persistence.

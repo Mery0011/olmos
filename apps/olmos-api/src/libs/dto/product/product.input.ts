@@ -1,76 +1,56 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsIn, IsInt, IsNotEmpty, IsOptional, Length, Min } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, Length, Min } from 'class-validator';
 import {
-    PropertyLocation,
-    PropertyStatus,
-    PropertyType,
-} from '../../enums/property.enum';
+    ProductMaterial, ProductKarat, ProductGender,
+    ProductStatus,
+    ProductType,
+} from '../../enums/product.enum';
 import { ObjectId } from 'mongoose';
-import { availableOptions, availablePropertySorts } from '../../config';
+import { availableProductSorts } from '../../config';
 import { Direction } from '../../enums/common.enum';
 
 @InputType()
-export class PropertyInput {
+export class ProductInput {
     @IsNotEmpty()
-    @Field(() => PropertyType)
-    propertyType: PropertyType;
+    @Field(() => ProductMaterial)
+    productMaterial: ProductMaterial;
 
     @IsNotEmpty()
-    @Field(() => PropertyLocation)
-    propertyLocation: PropertyLocation;
+    @Field(() => ProductKarat)
+    productKarat: ProductKarat;
+
+    @IsNotEmpty()
+    @Field(() => ProductGender)
+    productGender: ProductGender;
+
+    @IsNotEmpty()
+    @Field(() => Number)
+    productWeight: number;
+
+    @IsNotEmpty()
+    @Field(() => ProductType)
+    productType: ProductType;
 
     @IsNotEmpty()
     @Length(3, 100)
     @Field(() => String)
-    propertyAddress: string;
-
-    @IsNotEmpty()
-    @Length(3, 100)
-    @Field(() => String)
-    propertyTitle: string;
+    productTitle: string;
 
     @IsNotEmpty()
     @Field(() => Number)
-    propertyPrice: number;
-
-    @IsNotEmpty()
-    @Field(() => Number)
-    propertySquare: number;
-
-    @IsNotEmpty()
-    @IsInt()
-    @Min(1)
-    @Field(() => Int)
-    propertyBeds: number;
-
-    @IsNotEmpty()
-    @IsInt()
-    @Min(1)
-    @Field(() => Int)
-    propertyRooms: number;
+    productPrice: number;
 
     @IsNotEmpty()
     @Field(() => [String])
-    propertyImages: string[];
+    productImages: string[];
 
     @IsOptional()
     @Length(5, 500)
     @Field(() => String, { nullable: true })
-    propertyDesc?: string;
-
-    @IsOptional()
-    @Field(() => Boolean, { nullable: true })
-    propertyBarter?: boolean;
-
-    @IsOptional()
-    @Field(() => Boolean, { nullable: true })
-    propertyRent?: boolean;
+    productDesc?: string;
 
     memberId?: ObjectId;
 
-    @IsOptional()
-    @Field(() => Date, { nullable: true })
-    constructedAt?: Date;
 }
 
 @InputType()
@@ -83,11 +63,11 @@ export class PricesRange {
 }
 
 @InputType()
-export class SquaresRange {
-    @Field(() => Int)
+export class WeightsRange {
+    @Field(() => Number)
     start: number;
 
-    @Field(() => Int)
+    @Field(() => Number)
     end: number;
 }
 
@@ -103,29 +83,24 @@ export class PeriodsRange {
 @InputType()
 class PISearch {
     @IsOptional()
+    @Field(() => [ProductMaterial], { nullable: true })
+    materialList?: ProductMaterial[];
+
+    @IsOptional()
+    @Field(() => [ProductKarat], { nullable: true })
+    karatList?: ProductKarat[];
+
+    @IsOptional()
+    @Field(() => [ProductGender], { nullable: true })
+    genderList?: ProductGender[];
+
+    @IsOptional()
     @Field(() => String, { nullable: true })
     memberId?: ObjectId;
 
     @IsOptional()
-    @Field(() => [PropertyLocation], { nullable: true })
-    locationList?: PropertyLocation[];
-
-    @IsOptional()
-    @Field(() => [PropertyType], { nullable: true })
-    typeList?: PropertyType[];
-
-    @IsOptional()
-    @Field(() => [Int], { nullable: true })
-    roomsList?: number[];
-
-    @IsOptional()
-    @Field(() => [Int], { nullable: true })
-    bedsList?: number[];
-
-    @IsOptional()
-    @IsIn(availableOptions, { each: true })
-    @Field(() => [String], { nullable: true })
-    options?: string[];
+    @Field(() => [ProductType], { nullable: true })
+    typeList?: ProductType[];
 
     @IsOptional()
     @Field(() => PricesRange, { nullable: true })
@@ -136,8 +111,8 @@ class PISearch {
     periodsRange?: PeriodsRange;
 
     @IsOptional()
-    @Field(() => SquaresRange, { nullable: true })
-    squaresRange?: SquaresRange;
+    @Field(() => WeightsRange, { nullable: true })
+    weightsRange?: WeightsRange;
 
     @IsOptional()
     @Field(() => String, { nullable: true })
@@ -145,7 +120,7 @@ class PISearch {
 }
 
 @InputType()
-export class PropertiesInquiry {
+export class ProductsInquiry {
     @IsNotEmpty()
     @Min(1)
     @Field(() => Int)
@@ -157,7 +132,7 @@ export class PropertiesInquiry {
     limit: number;
 
     @IsOptional()
-    @IsIn(availablePropertySorts)
+    @IsIn(availableProductSorts)
     @Field(() => String, { nullable: true })
     sort?: string;
 
@@ -172,12 +147,12 @@ export class PropertiesInquiry {
 @InputType()
 class APISearch {
     @IsOptional()
-    @Field(() => PropertyStatus, { nullable: true })
-    propertyStatus?: PropertyStatus;
+    @Field(() => ProductStatus, { nullable: true })
+    productStatus?: ProductStatus;
 }
 
 @InputType()
-export class AgentPropertiesInquiry {
+export class AgentProductsInquiry {
     @IsNotEmpty()
     @Min(1)
     @Field(() => Int)
@@ -189,7 +164,7 @@ export class AgentPropertiesInquiry {
     limit: number;
 
     @IsOptional()
-    @IsIn(availablePropertySorts)
+    @IsIn(availableProductSorts)
     @Field(() => String, { nullable: true })
     sort?: string;
 
@@ -205,16 +180,16 @@ export class AgentPropertiesInquiry {
 @InputType()
 class ALPISearch {
     @IsOptional()
-    @Field(() => PropertyStatus, { nullable: true })
-    propertyStatus?: PropertyStatus;
+    @Field(() => ProductStatus, { nullable: true })
+    productStatus?: ProductStatus;
 
     @IsOptional()
-    @Field(() => [PropertyLocation], { nullable: true })
-    propertyLocationList?: PropertyLocation[];
+    @Field(() => [ProductType], { nullable: true })
+    productTypeList?: ProductType[];
 }
 
 @InputType()
-export class AllPropertiesInquiry {
+export class AllProductsInquiry {
     @IsNotEmpty()
     @Min(1)
     @Field(() => Int)
@@ -226,7 +201,7 @@ export class AllPropertiesInquiry {
     limit: number;
 
     @IsOptional()
-    @IsIn(availablePropertySorts)
+    @IsIn(availableProductSorts)
     @Field(() => String, { nullable: true })
     sort?: string;
 
