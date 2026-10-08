@@ -122,3 +122,33 @@ Remaining findings, deliberately not changed:
 - The upload target is interpolated into a filesystem path without an explicit destination allow-list. Existing validation checks extensions rather than enforcing the imported MIME allow-list or inspecting image contents. Source-stream size errors and partial-file cleanup need a separate upload-flow review; the multi-upload resolver catches failures and can return partial results.
 - Signup still accepts the existing memberType field; article/comment updates still use their existing raw-input flows. No additional operation or permission redesign was included.
 - JWT secret configuration has no startup validation. Pagination/search-length limits, dynamic stats-key validation and WebSocket message logging were not changed.
+
+## 2026-10-09 — Nestar-next → Olmos-next frontend Product migration
+
+Frontend repository: `/Users/mery/Desktop/olmos-next`. This entry supersedes the earlier snapshot's statement that no frontend source was available and its proposed Property-operation mapping. The implemented backend contract was checked in source and against the running development GraphQL schema on port 3007.
+
+Implemented:
+
+- Preserved Next.js 14 Pages Router, Apollo client/upload integration, MUI, SCSS, list/metaCounter pagination and USER/AGENT/ADMIN roles. Renamed catalog types, components, GraphQL documents, route consumers and matching stylesheet selectors from Property/Properties to Product/Products. Shared member selections and state now use memberProducts; social groups use PRODUCT.
+- Product cards, homepage sections, catalog/detail, member/agent listings, wishlist/history, owner forms and admin tables now use jewelry type/material/karat/gender/weight. Removed estate fields from GraphQL documents, product types, search payloads and owner forms. Weight accepts fractional grams; GraphQL karat names are K14/K18/K22/K24 and display labels are 14K/18K/22K/24K.
+- Catalog filters support typeList/materialList/karatList/genderList/pricesRange/weightsRange/text. Price ranges honor backend GraphQL Int bounds; weight ranges accept fractions. Price/weight sorting and pagination preserve URL state. Malformed JSON falls back safely; legacy filters are discarded while compatible text/price/pagination are retained.
+- Owner create/edit forms send explicit ProductInput fields, numeric price/weight and optional description with backend length rules. Updates add only _id to that payload; ownership/counters/rank/lifecycle dates are excluded. Existing owner/admin status operations retain their roles. Admin type/status filters combine without overwriting each other.
+- Product multipart uploads use target product, correctly size their files/map arrays, preserve the five-image frontend limit, check JPEG/PNG and 10 MiB per file, and report upload errors/partial results. Backend upload resolvers do not create destinations; the previously absent empty `/Users/mery/Desktop/olmos/uploads/product` directory was created with approval. No backend source or database migration was performed.
+- JWT types now describe only retained identity claims. Full profile information is hydrated with getMember after login/signup/reload and profile updates; existing userVar, token storage and authorization headers remain. Loading state prevents premature account redirects; temporary member-query failure does not log out a valid session.
+- New routes: /product, /product/detail?id=..., /_admin/products. Legacy routes redirect temporarily (307), preserving query parameters. Mypage translates myProperties/addProperty/propertyId to myProducts/addProduct/productId. Navigation, metadata, package name, existing translations and native SVG wordmarks use Olmos. Currency values and dollar display are retained.
+- Catalog/detail, product cards and product-management/account markup are shared with mobile in place of inherited placeholders; supplemental SCSS adds responsive rules. Agent/community/follow/chat operations and routes remain.
+- Added reusable frontend commands: yarn typecheck, yarn test:migration and yarn validate:graphql. Added scripts/validate-graphql.cjs, scripts/validate-routes.cjs and tests/product-migration.test.cjs.
+
+Validation:
+
+| Check | Result |
+| --- | --- |
+| Initial TypeScript baseline | Passed; existing user edit in AGENTS.md preserved |
+| `yarn typecheck` after implementation phases | Passed |
+| `yarn test:migration` | 7 tests passed: legacy/malformed URL inputs, jewelry enums/fractional weights, invalid ranges, karat labels/image fallback, redirect configuration, minimal-JWT member hydration |
+| `yarn validate:graphql --smoke` against localhost:3007 | 38 documents validated, zero errors (36 Apollo documents plus two upload operations); unfiltered catalog, combined jewelry filters with fractional weights and no-match search returned valid list responses |
+| `yarn build` | Passed; all 73 static pages generated |
+| `yarn node scripts/validate-routes.cjs` against temporary production server on port 3010 | Passed: four 307 redirects including ID/input preservation, five page requests returned HTTP 200 |
+| `git diff --check` | Passed |
+
+Limitations: no connected browser was available (browser discovery returned an empty list), so visual QA and browser interactions were not exercised. No dedicated test AGENT/ADMIN credentials were supplied; live signup/login/profile update/product create-update-delete/like-comment/upload/admin authorization flows were not executed. JWT hydration was tested with mocked member transport, not a real login. HTTP page checks do not prove client interactions or visual layout. Existing build warnings about i18next initialization and outdated Browserslist data remain. Real-estate promotional/banner artwork outside catalog cards and inherited noncatalog mobile placeholders are outside this incremental pass. No deployment, live data conversion, checkout, orders, payments or inventory functionality was introduced.
