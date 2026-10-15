@@ -24,8 +24,8 @@ Use those files as the source of truth for AI agent related migration history, a
 
 - Use Olmos/product terminology for the main catalog entity.
 - Do not reintroduce property (Nestar real estate) fields.
-- Keep `MemberType.USER`, `MemberType.AGENT` and `MemberType.ADMIN` unchanged.
-- Product ownership continues to use `MemberType.AGENT` unless a later migration explicitly changes it.
+- Keep `MemberType.USER`, `MemberType.EXPERT` and `MemberType.ADMIN` unchanged.
+- Experts are staff who add products and advise customers, not product owners. Preserve existing product/member associations and authorization behavior during pure naming refactors.
 - Product enum values are:
   - `productType`: `RING`, `EARRINGS`, `NECKLACE`, `BRACELET`
   - `productMaterial`: `YELLOW_GOLD`, `WHITE_GOLD`, `ROSE_GOLD`

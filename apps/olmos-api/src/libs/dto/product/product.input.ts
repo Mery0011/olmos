@@ -152,7 +152,7 @@ class APISearch {
 }
 
 @InputType()
-export class AgentProductsInquiry {
+export class ExpertProductsInquiry {
     @IsNotEmpty()
     @Min(1)
     @Field(() => Int)

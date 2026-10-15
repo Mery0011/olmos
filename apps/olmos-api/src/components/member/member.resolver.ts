@@ -1,6 +1,6 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service';
-import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
+import { ExpertsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
 import { UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { Member, Members } from '../../libs/dto/member/member';
@@ -40,7 +40,7 @@ export class MemberResolver {
         console.log('Query: checkAuth');
         return `Hi ${memberNick}`;
     }
-    @Roles(MemberType.USER, MemberType.AGENT)
+    @Roles(MemberType.USER, MemberType.EXPERT)
     @UseGuards(RolesGuard)
     @Query(() => String)
     public async checkAuthRoles(@AuthMember() authMember: Member): Promise<String> {
@@ -70,9 +70,9 @@ export class MemberResolver {
     }
     @UseGuards(WithoutGuard)
     @Query(() => Members)
-    public async getAgents(@Args('input') input: AgentsInquiry, @AuthMember('_id') memberId: ObjectId): Promise<Members> {
-        console.log('Query: getAgents');
-        return await this.memberService.getAgents(memberId, input);
+    public async getExperts(@Args('input') input: ExpertsInquiry, @AuthMember('_id') memberId: ObjectId): Promise<Members> {
+        console.log('Query: getExperts');
+        return await this.memberService.getExperts(memberId, input);
     }
 
     @UseGuards(AuthGuard)

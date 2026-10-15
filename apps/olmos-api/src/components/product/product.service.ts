@@ -2,7 +2,7 @@ import { escapeRegExp } from '../../libs/config';
 import { BadRequestException, Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { AgentProductsInquiry, AllProductsInquiry, OrdinaryInquiry, ProductsInquiry, ProductInput } from '../../libs/dto/product/product.input';
+import { ExpertProductsInquiry, AllProductsInquiry, OrdinaryInquiry, ProductsInquiry, ProductInput } from '../../libs/dto/product/product.input';
 import { Products, Product } from '../../libs/dto/product/product';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { ProductStatus } from '../../libs/enums/product.enum';
@@ -184,9 +184,9 @@ export class ProductService {
         return await this.viewService.getVisitedProducts(memberId, input);
     }
 
-    public async getAgentProducts(
+    public async getExpertProducts(
         memberId: ObjectId,
-        input: AgentProductsInquiry,
+        input: ExpertProductsInquiry,
     ): Promise<Products> {
         const { productStatus } = input.search;
         if (productStatus === ProductStatus.DELETE)

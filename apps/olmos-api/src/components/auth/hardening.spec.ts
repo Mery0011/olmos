@@ -60,7 +60,7 @@ describe('API hardening', () => {
         const comment = new CommentService(db as any, {} as any, {} as any, {} as any);
         const follow = new FollowService(db as any, {} as any);
         const input: any = { page: 1, limit: 10, search: { followerId: 'id', followingId: 'id' } };
-        const calls = [product.getProducts(null as any, input), product.getAgentProducts('id' as any, input), product.getAllProductsByAdmin(input), member.getAgents(null as any, input), member.getAllMembersByAdmin(input), article.getBoardArticles(null as any, input), article.getAllBoardArticlesByAdmin(input), comment.getComments(null as any, input), follow.getMemberFollowers(null as any, input), follow.getMemberFollowings(null as any, input)];
+        const calls = [product.getProducts(null as any, input), product.getExpertProducts('id' as any, input), product.getAllProductsByAdmin(input), member.getExperts(null as any, input), member.getAllMembersByAdmin(input), article.getBoardArticles(null as any, input), article.getAllBoardArticlesByAdmin(input), comment.getComments(null as any, input), follow.getMemberFollowers(null as any, input), follow.getMemberFollowings(null as any, input)];
         for (const result of await Promise.all(calls)) expect(result).toEqual({ list: [], metaCounter: [] });
     });
 

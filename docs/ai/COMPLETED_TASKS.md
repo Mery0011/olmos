@@ -152,3 +152,27 @@ Validation:
 | `git diff --check` | Passed |
 
 Limitations: no connected browser was available (browser discovery returned an empty list), so visual QA and browser interactions were not exercised. No dedicated test AGENT/ADMIN credentials were supplied; live signup/login/profile update/product create-update-delete/like-comment/upload/admin authorization flows were not executed. JWT hydration was tested with mocked member transport, not a real login. HTTP page checks do not prove client interactions or visual layout. Existing build warnings about i18next initialization and outdated Browserslist data remain. Real-estate promotional/banner artwork outside catalog cards and inherited noncatalog mobile placeholders are outside this incremental pass. No deployment, live data conversion, checkout, orders, payments or inventory functionality was introduced.
+
+
+## 2026-10-15 — Expert staff naming refactor
+
+- Renamed the staff role to `MemberType.EXPERT = 'EXPERT'`, preserving `USER` and `ADMIN`. Current repository instructions and the backend migration skill now reflect this explicit decision; earlier snapshots above retain their historical wording.
+- Final GraphQL contract for the separate frontend repository: `getExperts(input: ExpertsInquiry): Members` and `getExpertProducts(input: ExpertProductsInquiry): Products`. Both existing `input` arguments remain required; return types, pagination, input fields and member/product field names are unchanged. No singular staff lookup existed, so no new lookup was introduced. Nested inquiry input names (`AISearch`, `APISearch`) remain unchanged for compatibility.
+- Updated role guards/decorators, staff queries and aggregation filters, sort configuration (`availableExpertSorts`), existing focused-test calls, and batch ranking identifiers (`batchTopExperts`, `BATCH_TOP_EXPERTS`). The member schema already references MemberType dynamically and requires no direct schema edit.
+- Experts represent staff who add products and advise customers. Existing member/product associations, authorization checks, ranking formulas and cron schedules are unchanged; changing association or ownership semantics is outside this pure rename.
+- Created a manual mongosh role-conversion script in scripts; it is not executed. Repository schemas/writes show the role persisted in members.memberType only. No other collection requiring the role conversion was identified. JWT role claims require session renewal after coordinated cutover; old tokens are not rewritten by a database migration.
+- No matching application file/folder names existed to rename. The AI instruction filename remains intact. This checkout contains no frontend routes/components/styles/locales; the separate frontend repository must mirror the contract before release.
+
+Changed files (API paths relative to apps/olmos-api/src):
+
+| Area | Files |
+| --- | --- |
+| API contract | `libs/enums/member.enum.ts`, `libs/dto/member/member.input.ts`, `libs/dto/product/product.input.ts`, `libs/config.ts` |
+| API consumers | `components/member/member.resolver.ts`, `member.service.ts`; `components/product/product.resolver.ts`, `product.service.ts`; `components/auth/hardening.spec.ts` |
+| Batch | `apps/olmos-batch/src/batch.controller.ts`, `batch.service.ts`, `lib/config.ts` |
+| Instructions/handoff | Root instruction file, `skills/backend-migration/SKILL.md`, this completion log |
+| Migration | New manual staff-role script under `scripts/` |
+
+Validation: both app-specific `npx tsc -p ... --noEmit` checks passed; `npm run build -- olmos-api` and `npm run build -- olmos-batch` passed. Existing hardening/product test suites passed (2 suites, 12 tests). Existing ts-jest hybrid-module warnings remain. `git diff --check` passed. No database, deployment, secret, product schema, product field, or product/property naming changes were made.
+
+Remaining legacy-word matches are limited to dated migration history, AI-instruction wording/filename references, and the deliberately retained migration source value and script filename. These are historical or non-domain references, not live backend identifiers. Frontend location and additional live-database role copies outside repository-defined collections are unknown; no assumptions were made about either.

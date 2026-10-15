@@ -5,7 +5,7 @@ import { UseGuards } from '@nestjs/common';
 import { MemberType } from '../../libs/enums/member.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Products, Product } from '../../libs/dto/product/product';
-import { AgentProductsInquiry, AllProductsInquiry, OrdinaryInquiry, ProductsInquiry, ProductInput } from '../../libs/dto/product/product.input';
+import { ExpertProductsInquiry, AllProductsInquiry, OrdinaryInquiry, ProductsInquiry, ProductInput } from '../../libs/dto/product/product.input';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { ObjectId } from 'mongoose';
 import { WithoutGuard } from '../auth/guards/without.guard';
@@ -17,7 +17,7 @@ import { AuthGuard } from '../auth/guards/auth.guard';
 export class ProductResolver {
     constructor(private readonly productService: ProductService) { }
 
-    @Roles(MemberType.AGENT)
+    @Roles(MemberType.EXPERT)
     @UseGuards(RolesGuard)
     @Mutation(() => Product)
     public async createProduct(
@@ -39,7 +39,7 @@ export class ProductResolver {
         return await this.productService.getProduct(memberId, productId);
     }
 
-    @Roles(MemberType.AGENT)
+    @Roles(MemberType.EXPERT)
     @UseGuards(RolesGuard)
     @Mutation((returns) => Product)
     public async updateProduct(
@@ -79,15 +79,15 @@ export class ProductResolver {
         return await this.productService.getVisited(memberId, input);
     }
 
-    @Roles(MemberType.AGENT)
+    @Roles(MemberType.EXPERT)
     @UseGuards(RolesGuard)
     @Query(() => Products)
-    public async getAgentProducts(
-        @Args('input') input: AgentProductsInquiry,
+    public async getExpertProducts(
+        @Args('input') input: ExpertProductsInquiry,
         @AuthMember('_id') memberId: ObjectId,
     ): Promise<Products> {
-        console.log('Query: getAgentProducts');
-        return await this.productService.getAgentProducts(memberId, input);
+        console.log('Query: getExpertProducts');
+        return await this.productService.getExpertProducts(memberId, input);
     }
 
     @UseGuards(AuthGuard)

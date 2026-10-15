@@ -8,7 +8,7 @@ Workflow
 Search for affected property/product references before editing.
 Preserve the resolver/service/module structure already used by olmos-api.
 Keep DTOs, enums, and schemas in their existing folders.
-Keep MemberType.USER | AGENT | ADMINunchanged.
+Keep MemberType.USER | EXPERT | ADMIN unchanged.
 Use product terminology for catalog behavior and database lookups.
 Update social modules consistently when product counters, likes, views, comments, or notifications are involved.
 Update batch logic when product ranking or memberProductsaffects rank calculations.
