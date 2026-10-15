@@ -27,3 +27,10 @@ export enum MemberAuthType {
 registerEnumType(MemberAuthType, {
     name: 'MemberAuthType',
 });
+
+export enum ExpertSpecialty {
+    BRIDAL = 'BRIDAL',
+    EVERYDAY = 'EVERYDAY',
+    SPECIAL_OCCASION = 'SPECIAL_OCCASION',
+}
+registerEnumType(ExpertSpecialty, { name: 'ExpertSpecialty' });

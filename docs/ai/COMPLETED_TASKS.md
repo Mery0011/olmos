@@ -176,3 +176,112 @@ Changed files (API paths relative to apps/olmos-api/src):
 Validation: both app-specific `npx tsc -p ... --noEmit` checks passed; `npm run build -- olmos-api` and `npm run build -- olmos-batch` passed. Existing hardening/product test suites passed (2 suites, 12 tests). Existing ts-jest hybrid-module warnings remain. `git diff --check` passed. No database, deployment, secret, product schema, product field, or product/property naming changes were made.
 
 Remaining legacy-word matches are limited to dated migration history, AI-instruction wording/filename references, and the deliberately retained migration source value and script filename. These are historical or non-domain references, not live backend identifiers. Frontend location and additional live-database role copies outside repository-defined collections are unknown; no assumptions were made about either.
+
+## 2026-10-15 — Homepage jewelry hero carousel
+
+- Replaced the frontend homepage's FiberContainer/real-estate hero with HeroBanner on desktop and mobile. Other catalog, authentication and backend behavior is unchanged.
+- Added five optimized transparent WebP preview assets under olmos-next/public/img/hero: white ring, updated pear-pendant necklace, earrings, gold ring and bracelet. Assets derive from user-supplied references using image generation; fine jewelry details may differ from originals.
+- English hero copy, category-filtered catalog links, subtle 2D floating/pedestal styling, swipe, arrows, dots and 7-second autoplay use the existing Swiper dependency. Hover/focus/tab visibility pause autoplay; pause/resume controls and reduced-motion handling are included. No new dependency or 3D rendering is required by the hero.
+- Homepage navigation uses a scoped dark background so existing light navigation text remains legible over the ivory hero.
+- Validation: yarn typecheck passed; yarn test:migration passed (8 tests); git diff --check passed. Live homepage returned HTTP 200 with all five hero references and no canvas. In-app browser verified desktop rendering, manual slide selection/next, updated necklace image and automatic advancement. At 390px the hero width and scrollWidth both measured 390px. Full touch-device gesture testing and production build were not performed; no production build was run alongside the existing dev server to avoid modifying its build cache.
+
+## 2026-10-15 — Community, CS and My Page headers
+
+- Added reusable frontend PageBanner and scoped SCSS for the approved Community, CS and My Page previews. Community uses the existing optimized earrings asset; CS has a centered text header; My Page has a compact welcome header and actual profile image/nickname initial.
+- LayoutBasic selects these headers only for /community, /cs and /mypage, including mobile. These routes reuse the homepage's seamless ivory/dark-text navbar style. Products, Experts and detail-page banners remain unchanged.
+- Existing article tabs, support content, account menus, GraphQL calls and authorization behavior remain unchanged; preview-only sample content was not copied into the application.
+- Validation: yarn typecheck passed; yarn test:migration passed (8 tests); git diff --check passed. In-app browser confirmed the new Community, CS and My Page headings render, with Community and CS screenshots inspected. Authenticated profile-image behavior was not exercised in the clean browser session. No commit or push performed.
+
+## 2026-10-15 — Products and Experts headers
+
+- Extended the shared frontend PageBanner to /product and /expert: The Collection with gold-ring/pedestal artwork and Meet Our Experts with the updated pear-pendant necklace/arch. Both use the approved ivory background and dark-text navigation on desktop/mobile. Detail routes remain unchanged.
+- Existing catalog filters, expert search/list queries and pagination were retained. No new assets or dependencies were required.
+- Validation: yarn typecheck and yarn test:migration (8 tests) passed; git diff --check passed. In-app browser confirmed both headings and jewelry render, and existing catalog filters/expert list remain present. No commit or push performed.
+
+## 2026-10-15 — Database-driven FAQ and category management
+
+- Added separate faqCategories and faqs MongoDB models, validated GraphQL inputs, public queries and ADMIN-only management mutations/queries. Categories support ACTIVE/ARCHIVED; FAQs support DRAFT/PUBLISHED/ARCHIVED, ordering and bounded pagination. Duplicate normalized category names are rejected.
+- Public results include only published FAQs belonging to active categories. Archiving preserves records and hides category contents; publishing into an archived category is rejected. Answers render as plain text.
+- Replaced the live frontend hardcoded FAQ with Apollo queries, loading/error/empty states, category selection and pagination. Admin CS FAQ now manages categories and questions, search, ordering, publication and archival. CS defaults to FAQ and renders the support content on mobile. Notice content remains outside this change.
+- Awaited existing admin profile hydration before rendering protected admin content to prevent premature authorization redirects.
+- Validation: backend API and batch typechecks/builds passed; all backend tests passed (3 suites, 27 tests, including 15 FAQ tests); frontend yarn typecheck and migration tests (8) passed. Live GraphQL validation passed for 44 documents. Public empty results and unauthenticated admin rejection were verified. Browser confirmed /cs?tab=faq renders its empty state. Authenticated browser CRUD against the real database was not exercised; no FAQ/category content was seeded. Existing ts-jest hybrid-module warnings remain. Frontend production build was not run alongside the active dev server.
+- No commit or push performed.
+
+## 2026-10-15 — Database-driven Notice management
+
+- Added a Notice Nest module with public listing and ADMIN-only listing/save operations, validated inputs and bounded pagination. The new model lives under libs/schemas and uses the existing notices collection. Legacy noticeTitle/noticeContent/noticeStatus records and their unused schema are preserved; they are excluded from the new workflow, with no data migration or automatic publication.
+- New fields: title, plain-text content, status (DRAFT/PUBLISHED/ARCHIVED), isPinned, publishedAt and timestamps. Public reads enforce PUBLISHED independently of requested status; sorting puts pinned notices first and then newest first, with stable ID ordering. First publication time is assigned server-side and retained atomically on later edits/unpublish/archive; text values in the update pipeline use explicit literals.
+- Replaced the active frontend static Notice content and admin stub with Apollo integration. Admin supports creation/editing, unsaved preview, pinning, search/status filter, pagination, publication/unpublication and reversible archival. Public CS Notice supports expandable full content, dates/pinned labels, pagination and loading/error/empty states on desktop/mobile. No hardcoded sample notice was seeded.
+- Validation: API and batch typechecks/builds passed. Backend 4 suites/38 tests passed (11 new Notice tests); frontend yarn typecheck and 8 migration tests passed. Live validation passed for 47 GraphQL documents; public status override returned only public results and unauthenticated admin access was rejected. Browser verified the public Notice empty state. Authenticated real-database CRUD and full touch-device testing were not performed. Frontend production build was not run beside the existing dev server. Existing ts-jest/tooling warnings remain.
+- No commit, push, deployment or existing database content modification performed.
+
+## 2026-10-15 — Multiline admin form height fix
+
+- Fixed the shared MUI OutlinedInput theme: multiline inputs now use automatic height and top alignment instead of the inherited fixed 48px height. This prevents FAQ answers and Notice content from overflowing above their field; single-line input height remains unchanged.
+- Validation: frontend yarn typecheck and git diff --check passed. Authenticated browser form rendering was not rechecked. No data changes, commit or push.
+
+## 2026-10-15 — Login/Sign Up jewelry banner
+
+- Added account/join to the existing shared PageBanner with ivory background, dark navigation, white-ring artwork and English account copy. Replaced the desktop form's old joinBg artwork with the existing necklace WebP on an ivory gradient. Login and signup continue sharing the same page/banner; auth handlers were unchanged.
+- Validation: frontend yarn typecheck and git diff --check passed; desktop browser confirmed the heading, ring artwork and new side image. Existing mobile login placeholder remains outside this banner-only change. No commit or push.
+
+## 2026-10-15 — Account form palette
+
+- Matched desktop Login/Sign Up colors to the existing site palette: ivory background/inputs, dark text, warm neutral borders and muted gold buttons, links, checkboxes and keyboard focus outlines. Added explicit hover/disabled button colors; auth behavior unchanged.
+- Validation: yarn typecheck and git diff --check passed; browser computed styles confirmed ivory inputs/background and gold checked checkbox. No commit or push.
+
+## 2026-10-15 — Uzbek website locale
+
+- Added uz to Next/next-i18next locale configuration, an Uzbek common dictionary and a local SVG flag. Language menu now includes O‘zbekcha, selects via currentTarget consistently and tracks router.locale; removed nested image click handlers and corrected the Korean flag's wrong locale ID.
+- Connected shared page banners, homepage hero copy, account labels, footer and CS/FAQ/Notice interface messages to the existing translation system. Existing common dictionary keys have Uzbek equivalents. Stored FAQ/Notice/product/article text is not automatically translated; remaining unrelated hardcoded interface text is outside this localization pass.
+- Validation: frontend typecheck and migration tests passed; dictionary coverage and git diff --check passed. Browser verified O‘zbekcha in the menu. The currently running Next dev server did not reload the changed locale config: /uz/cs returned 404. Attempting to stop the existing process was denied by the OS, so a user restart (Ctrl+C, yarn dev) is required before localized-route browser verification. No commit or push.
+
+## 2026-10-15 — Korean/Russian interface translation parity
+
+- Filled Korean and Russian common dictionaries for the existing 119 interface keys, including shared banners, hero copy, account fields, CS states and footer. Uzbek, Korean and Russian dictionaries now cover every English common key.
+- Automatic database-content translation is still pending provider/cost approval. No OpenAI/Google integration, API call, key handling or backend source change was made in this phase; admin-entered content remains English.
+
+## 2026-10-15 — Homepage video replacement
+
+- Copied the user-provided OLMOS.mp4 into frontend public/video/olmos.mp4 and updated Advertisement sources for desktop/mobile. Existing muted, autoplay, loop, playsInline and sizing settings were retained. Previous ads.mov is preserved.
+- Validation: source copy matches byte-for-byte; git diff --check passed. Browser loaded the new source with readyState 4, 1280x720 dimensions, muted/autoplay/loop all true. No commit or push.
+
+## 2026-10-15 — Hero translation hydration fix
+
+- Disabled namespace/key separator parsing for literal autoplay-status translation keys containing a colon. Applied the same namespace option to the account-role prompt. This prevents SSR/client text disagreement between '4 s' and 'Auto: 4 s' without hiding hydration warnings.
+- Validation: four-language literal-key translation checks passed; homepage reload rendered Auto: 4 s and browser error logs were empty. Frontend typecheck and diff checks passed. No commit or push.
+
+## 2026-10-15 — Preserve full homepage video frame
+
+- Replaced fixed desktop/mobile video wrapper heights with responsive 16:9 aspect ratio and changed object-fit from cover to contain. Full source edges and closing captions remain inside the video frame; playback settings are unchanged.
+- Validation: git diff --check passed. Browser measured both source and rendered wrapper at 16:9 (1280x720), with object-fit contain. No commit or push.
+
+## 2026-10-15 — Editorial Experts listing
+
+- Replaced listing cards with the approved alternating portrait/text rows using real memberFullName/memberNick, memberImage and memberDesc from the existing GET_EXPERTS query. Even rows reverse their desktop columns; narrow rows stack portrait above text. Missing/broken images use a neutral person placeholder; absent bios show a neutral profile prompt. Preview-only names, biographies and specialties were not seeded or copied into production content.
+- Retained expert detail links, like mutation/refetch, views/product counters, search, sorting and pagination; added loading/error/retry presentation and removed the expert listing/card mobile placeholders. Added locale strings for new labels in all four dictionaries, with readable fallback copy for an already-running dev server's translation cache.
+- Validation: yarn typecheck, 8 existing migration tests and git diff --check passed. Browser confirmed the real Mery row, missing-photo/bio states, profile links, search no-results and cleared-search recovery; no browser errors were logged. At 390px the expert row measured 346px and stacked correctly. Desktop navigation/footer still overflow at this artificial narrow desktop viewport; they are outside this listing change. Only one real expert exists in the inspected list, so three populated rows and authenticated like toggling were not exercised. No database content changes, commit or push.
+
+## 2026-10-15 — Expert-only profile introduction field
+
+- Added the existing memberDesc field to My Profile as an About me textarea only when the authenticated profile role is EXPERT. Hydrates from the member profile and saves trimmed text through the existing updateMember mutation; non-expert forms omit memberDesc from the payload, preserving their existing stored value. Added four-language label/helper text explaining the introduction is public and entered in English.
+- Expert profile updates no longer require optional address/image fields to be filled before saving an introduction; nickname/phone remain required by the existing form flow. Other-role form checks and backend permissions were left unchanged.
+- Validation: yarn typecheck, 8 migration tests and git diff --check passed. An isolated render/save test using mocked auth/mutation verified EXPERT visibility and payload, and USER/ADMIN field absence and omission from payload. No real account bio was modified or submitted; authenticated browser saving remains for the user to exercise. No commit or push.
+
+## 2026-10-15 — Hero autoplay cleanup on navigation
+
+- Removed the legacy Swiper Autoplay module from HeroBanner and retained Swiper/A11y for slides, manual navigation and swipe. Hero advancement now uses a React-owned four-second timeout, cleared on slide changes, pause/focus/visibility changes and unmount; the callback ignores destroyed instances. This avoids the old module's delayed access to deleted swiper.params after leaving Home.
+- Existing pause/resume, visibility and reduced-motion controls remain in place. No dependency version or node_modules source was changed.
+- Validation: yarn typecheck, 8 migration tests, 4 new controlled-clock hero lifecycle tests and git diff --check passed. Browser confirmed automatic slide progression and manual navigation, two Home-to-Experts transitions and no error logs after waiting beyond the timer interval. No commit or push.
+
+## 2026-10-16 — Expert specialty selection
+
+- Added nullable expertSpecialty to the member model, GraphQL output/update input and frontend member/profile types. Enum options are BRIDAL, EVERYDAY and SPECIAL_OCCASION; role remains EXPERT. Existing records require no migration or assigned default specialty.
+- Expert-only My Profile selector saves via updateMember and hydrates from getMember. Non-expert forms omit the new field. Member updates validate allowed enum values and match the stored EXPERT role atomically when specialty is included, including admin writes; submitted memberType cannot grant specialty access.
+- Experts listing renders the selected advisor label above the name, with the existing Expert label as fallback. Added four-language labels and included specialty in existing member GraphQL selections. No real profile was assigned or changed by this task.
+- Validation: API and batch typechecks/builds passed; backend 47 tests passed (including 9 new specialty cases), frontend 12 tests passed, isolated frontend profile checks passed for EXPERT/USER/ADMIN visibility and payloads, and live validation passed for 47 GraphQL documents. Authenticated browser selection/save remains for the user to exercise. No commit or push.
+- Prior small adjustment: homepage autoplay interval/status labels were reduced from four to three seconds; four hero lifecycle tests passed with the new interval.
+
+## 2026-10-16 — Expert specialty display names
+
+- Changed the three selector/listing labels to Gold Expert, Jewelry Stylist and Gift Expert, with translations in all four locales. Retained existing specialty wire identifiers to preserve saved selections without a database migration. No role or permissions changes, commit or push.

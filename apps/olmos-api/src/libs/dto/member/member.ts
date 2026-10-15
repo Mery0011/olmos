@@ -1,5 +1,5 @@
 import type { ObjectId } from "mongoose";
-import { MemberAuthType, MemberStatus, MemberType } from "../../enums/member.enum";
+import { MemberAuthType, MemberStatus, MemberType, ExpertSpecialty } from "../../enums/member.enum";
 import { Field, Int, ObjectType } from "@nestjs/graphql";
 import { MeLiked } from "../like/like";
 import { MeFollowed } from "../follow/follow";
@@ -24,6 +24,9 @@ export class Member {
 
     @Field(() => String)
     memberNick: string;
+
+    @Field(() => ExpertSpecialty, { nullable: true })
+    expertSpecialty?: ExpertSpecialty | null;
 
     memberPassword: string;
 

@@ -1,6 +1,6 @@
 import { Field, InputType } from "@nestjs/graphql";
-import { MemberStatus, MemberType } from "../../enums/member.enum";
-import { IsNotEmpty, IsOptional, Length } from 'class-validator'
+import { MemberStatus, MemberType, ExpertSpecialty } from "../../enums/member.enum";
+import { IsEnum, IsNotEmpty, IsOptional, Length } from 'class-validator'
 import { ObjectId } from "mongoose";
 
 @InputType()
@@ -47,6 +47,11 @@ export class MemberUpdate {
     @IsOptional()
     @Field(() => String, { nullable: true })
     memberDesc?: string;
+
+    @IsOptional()
+    @IsEnum(ExpertSpecialty)
+    @Field(() => ExpertSpecialty, { nullable: true })
+    expertSpecialty?: ExpertSpecialty | null;
 
     deletedAt?: Date;
 

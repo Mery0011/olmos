@@ -4,7 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member';
 import { ExpertsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
-import { MemberStatus, MemberType } from '../../libs/enums/member.enum';
+import { MemberStatus, MemberType, ExpertSpecialty } from '../../libs/enums/member.enum';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { AuthService } from '../auth/auth.service';
 import { MemberUpdate } from '../../libs/dto/member/member.update';
@@ -63,6 +63,7 @@ export class MemberService {
                 {
                     _id: memberId,
                     memberStatus: MemberStatus.ACTIVE,
+                    ...this.specialtyFilter(input),
                 },
                 { $set: this.buildMemberUpdate(input) },
                 { new: true },
@@ -194,15 +195,23 @@ export class MemberService {
     }
 
     public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
-        const result = await this.memberModel.findOneAndUpdate({ _id: input._id }, { $set: this.buildMemberUpdate(input, true) }, { new: true }).exec();
+        const result = await this.memberModel.findOneAndUpdate({ _id: input._id, ...this.specialtyFilter(input) }, { $set: this.buildMemberUpdate(input, true) }, { new: true }).exec();
         if (!result) throw new NotFoundException(Message.UPDATE_FAILED);
         return result;
+    }
+
+    private specialtyFilter(input: MemberUpdate): T {
+        if (input.expertSpecialty === undefined) return {};
+        if (input.expertSpecialty !== null && !Object.values(ExpertSpecialty).includes(input.expertSpecialty))
+            throw new BadRequestException('Choose a valid expert specialty.');
+        // Match the stored role atomically; client-provided memberType cannot grant access.
+        return { memberType: MemberType.EXPERT };
     }
 
     private buildMemberUpdate(input: MemberUpdate, admin = false): T {
         const fields: (keyof MemberUpdate)[] = [
             'memberPhone', 'memberNick', 'memberPassword', 'memberFullName',
-            'memberImage', 'memberAddress', 'memberDesc',
+            'memberImage', 'memberAddress', 'memberDesc', 'expertSpecialty',
         ];
         if (admin) fields.push('memberType', 'memberStatus');
         const update: T = {};
