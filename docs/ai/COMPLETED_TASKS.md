@@ -317,3 +317,10 @@ Remaining legacy-word matches are limited to dated migration history, AI-instruc
 
 - Replaced My Page and Member sidebar image/custom SVG icons with existing MUI outlined icons in a consistent 18px dark tone. Removed selected-state white image variants and redundant red portrait decorations on expert listing links; preserved menu routes, role visibility, follows and logout handlers. Existing champagne selection backgrounds remain.
 - Validation: yarn typecheck and git diff --check passed. Authenticated My Page visual verification remains for the user. No dependency changes, commit or push.
+
+## 2026-10-16 — Ivory jewelry footer
+
+- Replaced duplicated mobile/desktop footer markup with one responsive four-column footer matching the approved screenshot: dark logo, brand copy, Collections, Customer Care and Connect; removed the old newsletter, city lists and placeholder links. Added localized footer copy in all four locales and retained automatic copyright year.
+- Updated phone and support links to tel:+821097820011. Collection links use existing valid type filters; Diamonds uses the existing diamond text search because no DIAMOND product type exists. FAQ/Notices route to their real CS tabs. Social icons remain display-only until real Instagram/Telegram URLs are supplied.
+- Replaced legacy desktop/mobile footer wrapper styles with minimal shared wrapper sizing; new scoped module owns responsive layout. No backend or catalog schema changes.
+- Validation: yarn typecheck, 12 frontend tests, desktop/mobile/module SCSS compilation and git diff --check passed. Browser verified four-column layout, correct phone links and Diamonds navigation populating search with diamond (currently no matching products). No commit or push.
