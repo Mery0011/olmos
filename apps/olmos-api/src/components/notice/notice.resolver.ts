@@ -9,6 +9,8 @@ import { NoticeService } from './notice.service';
 @Resolver()
 export class NoticeResolver {
   constructor(private readonly service: NoticeService) {}
+  @Query(() => [Notice])
+  getHomepageNotices() { return this.service.getHomepageNotices(); }
   @Query(() => NoticePage)
   getNotices(@Args('input') input: NoticeInquiry) { return this.service.getNotices(input); }
   @Roles(MemberType.ADMIN) @UseGuards(RolesGuard) @Query(() => NoticePage)

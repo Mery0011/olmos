@@ -104,3 +104,69 @@ describe('Notice admin authorization', () => {
     await expect(guard.canActivate(ctx)).rejects.toBeInstanceOf(BadRequestException);
   });
 });
+
+describe('Homepage notice publication', () => {
+  const featured = { ...draft, showOnHomepage: true, homepageCategory: 'SPECIAL_OFFER', homepageSummary: ' Friday delivery ', homepageImage: '/img/events/olmos-friday.jpg', homepageTiming: ' Every Friday ', homepageOrder: 1 } as SaveNoticeInput;
+  it('filters published opted-in cards by start/end boundaries and limits to three in stable order', async () => {
+    const { service, notices, list } = setup();
+    await service.getHomepageNotices();
+    const match = notices.find.mock.calls[0][0];
+    expect(match.status).toBe('PUBLISHED');
+    expect(match.showOnHomepage).toBe(true);
+    expect(match.homepageCategory.$in).toEqual(['NEW_COLLECTION', 'SPECIAL_OFFER', 'EXPERT_SESSION']);
+    const now = match.$and[0].$or[1].homepageStartsAt.$lte;
+    expect(now).toBeInstanceOf(Date);
+    expect(match.$and).toEqual([
+      { $or: [{ homepageStartsAt: null }, { homepageStartsAt: { $lte: now } }] },
+      { $or: [{ homepageEndsAt: null }, { homepageEndsAt: { $gt: now } }] },
+    ]);
+    // Evaluate the actual database filter against representative fixtures, without a database.
+    const sift = require('sift').default;
+    const active = { status: 'PUBLISHED', showOnHomepage: true, homepageCategory: 'SPECIAL_OFFER' };
+    const items = [active, { ...active, homepageStartsAt: now }, { ...active, homepageEndsAt: new Date(now.getTime() + 1) },
+      { ...active, status: 'DRAFT' }, { ...active, status: 'ARCHIVED' }, { ...active, showOnHomepage: false },
+      { ...active, homepageStartsAt: new Date(now.getTime() + 1) }, { ...active, homepageEndsAt: now },
+      { ...active, homepageEndsAt: new Date(now.getTime() - 1) }, { title: 'Legacy notice' }];
+    expect(items.filter(sift(match))).toEqual(items.slice(0, 3));
+    expect(list.sort).toHaveBeenCalledWith({ homepageOrder: 1, publishedAt: -1, _id: -1 });
+    expect(list.limit).toHaveBeenCalledWith(3);
+  });
+  it('saves trimmed homepage metadata while retaining draft status and explicit literal strings', async () => {
+    const { service, notices } = setup();
+    await service.saveNotice(featured);
+    expect(notices.create.mock.calls[0][0]).toMatchObject({ status: 'DRAFT', showOnHomepage: true, homepageSummary: 'Friday delivery', homepageImage: featured.homepageImage, homepageTiming: 'Every Friday', homepageStartsAt: null, homepageEndsAt: null });
+    notices.findOneAndUpdate.mockReturnValue(query({ _id: id }));
+    await service.saveNotice({ ...featured, _id: id, homepageTiming: '$timing' });
+    const values = notices.findOneAndUpdate.mock.calls[0][1][0].$set;
+    expect(values.homepageTiming).toEqual({ $literal: '$timing' });
+    expect(values.showOnHomepage).toEqual({ $literal: true });
+  });
+  it('preserves existing homepage metadata for older clients and allows explicit removal from homepage', async () => {
+    const { service, notices } = setup();
+    notices.findOneAndUpdate.mockReturnValue(query({ _id: id }));
+    await service.saveNotice({ ...draft, _id: id });
+    expect(notices.findOneAndUpdate.mock.calls[0][1][0].$set.showOnHomepage).toBeUndefined();
+    await service.saveNotice({ ...draft, _id: id, showOnHomepage: false });
+    expect(notices.findOneAndUpdate.mock.calls[1][1][0].$set.showOnHomepage).toEqual({ $literal: false });
+  });
+  it('rejects missing card fields, unsafe paths, fractional ordering and partial homepage settings', async () => {
+    for (const changes of [
+      { homepageImage: '' }, { homepageCategory: 'BAD' }, { homepageSummary: ' ' }, { homepageOrder: 1.5 },
+      { homepageImage: 'https://example.com/tracker.png' }, { homepageImage: '/img/../secret.png' },
+      { homepageImage: '/img/test.svg' }, { homepageSummary: 'x'.repeat(301) },
+      { showOnHomepage: undefined },
+    ]) await expect(setup().service.saveNotice({ ...featured, ...changes } as any)).rejects.toBeInstanceOf(BadRequestException);
+  });
+  it('rejects invalid/reversed/equal date windows but permits a valid scheduled window', async () => {
+    const start = new Date('2026-10-20T00:00:00Z'), end = new Date('2026-10-21T00:00:00Z');
+    for (const dates of [{ homepageStartsAt: end, homepageEndsAt: start }, { homepageStartsAt: start, homepageEndsAt: start }, { homepageEndsAt: new Date('invalid') }])
+      await expect(setup().service.saveNotice({ ...featured, ...dates })).rejects.toBeInstanceOf(BadRequestException);
+    const { service, notices } = setup();
+    await service.saveNotice({ ...featured, homepageStartsAt: start, homepageEndsAt: end });
+    expect(notices.create.mock.calls[0][0]).toMatchObject({ homepageStartsAt: start, homepageEndsAt: end });
+  });
+  it('keeps the curated query public and never grants write access', () => {
+    expect(Reflect.getMetadata(GUARDS_METADATA, NoticeResolver.prototype.getHomepageNotices)).toBeUndefined();
+    expect(Reflect.getMetadata('roles', NoticeResolver.prototype.saveNoticeByAdmin)).toEqual(['ADMIN']);
+  });
+});
