@@ -285,3 +285,35 @@ Remaining legacy-word matches are limited to dated migration history, AI-instruc
 ## 2026-10-16 — Expert specialty display names
 
 - Changed the three selector/listing labels to Gold Expert, Jewelry Stylist and Gift Expert, with translations in all four locales. Retained existing specialty wire identifiers to preserve saved selections without a database migration. No role or permissions changes, commit or push.
+
+## 2026-10-16 — Expert detail jewelry banner
+
+- Extended the existing PageBanner to /expert/detail with Expert Profile heading, ivory/dark navigation styling, necklace artwork and Home / Experts / Expert Profile breadcrumbs. Added the profile title in all four locales. Existing expert data/reviews/products remain unchanged.
+- Validation: yarn typecheck and git diff --check passed; browser inspected Nolan's detail page and confirmed the new title, artwork and navbar. No commit or push.
+
+## 2026-10-16 — Remaining public page banners
+
+- Added shared ivory PageBanner variants for community/detail, member and about, with earrings/bracelet/gold-ring artwork and dark seamless navigation. Community detail includes a Community breadcrumb link. Added localized banner strings and About's server-side translation props.
+- Replaced the two About content banner images (legacy header1/aboutBanner) with existing white-ring/necklace assets; adjusted their fit/background to the jewelry palette. Other About body text/statistics and feature content were intentionally left unchanged by this banner-only request.
+- Removed LayoutBasic's superseded legacy image switch, shadowed header fallback and render-time authHeader state update; all current withLayoutBasic pages now have explicit shared banner variants. Unused old assets/styles were retained.
+- Validation: yarn typecheck, 12 frontend tests and git diff --check passed. Browser verified About and a real Member profile heading/artwork. Community-detail banner wiring was checked in source; no real article detail was exercised. No commit or push.
+
+## 2026-10-16 — Brand button and active-control colors
+
+- Changed shared MUI primary colors to muted gold with darker hover and readable ivory text; removed the generic button text override so semantic error colors work. Updated Community comment/reply controls, product/expert review buttons, My Page product controls, Follow, chat send, filter modal, CS tabs/categories and admin action/tab accents. Explicitly marked permanent product/article deletion buttons as error controls; warning/error palettes remain unchanged.
+- Validation: yarn typecheck, 12 frontend tests and git diff --check passed. Browser confirmed gold CS tab/category and Apply filters colors with no logged errors on the inspected public pages. Authenticated admin/profile flows were checked in source, not submitted. No API/data changes, commit or push.
+
+## 2026-10-16 — Remaining black action controls
+
+- Matched My Profile update/password buttons, remaining Add Product next buttons, Community active categories, My Page/Member selected menu items and About dark CTA controls to the existing muted-gold palette. Added darker button hover and neutral disabled styling where applicable. Preserved text, routing, API and account behavior.
+- Validation: yarn typecheck, in-memory desktop SCSS compilation (with the existing project-root import convention) and git diff --check passed. No commit or push.
+
+## 2026-10-16 — Lighter gold controls
+
+- Lightened filled gold buttons and selected controls to champagne #d9c5a3 with #cbb38b hover and dark #342e27 labels/icons. Retained darker text-only gold accents and semantic error colors.
+- Validation: yarn typecheck, desktop SCSS compilation and git diff --check passed; browser confirmed light backgrounds and dark text on CS tab/category controls. No commit or push.
+
+## 2026-10-16 — Transparent menu icons
+
+- Replaced My Page and Member sidebar image/custom SVG icons with existing MUI outlined icons in a consistent 18px dark tone. Removed selected-state white image variants and redundant red portrait decorations on expert listing links; preserved menu routes, role visibility, follows and logout handlers. Existing champagne selection backgrounds remain.
+- Validation: yarn typecheck and git diff --check passed. Authenticated My Page visual verification remains for the user. No dependency changes, commit or push.
