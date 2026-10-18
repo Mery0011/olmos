@@ -338,3 +338,19 @@ Remaining legacy-word matches are limited to dated migration history, AI-instruc
 
 - Snapshot the selected FileList into an array before asynchronous upload. Validation, multipart operations/map/files and returned-image counts now use the stable snapshot, preventing the input reset from turning a successful upload into a false partial-upload error. Real partial results still show an error and preserve existing product images.
 - Validation: frontend typecheck and three regression tests passed (single image after reset, multi-image mappings after reset, real partial response); git diff --check passed. Requests were mocked; no live authenticated upload or product write was performed. No backend source changes, commit or push.
+
+## 2026-10-18 — Matching Trend and Popular product image frames
+
+- Unified homepage Trend/Popular card widths at 300px (bounded by available mobile width), with a 4:3 image frame and centered, nonrepeating cover backgrounds. Removed fixed card/slider heights that could squeeze or clip content; responsive mobile slide widths match. Other product sections and upload assets were left unchanged.
+- Validation: frontend typecheck, desktop/mobile SCSS compilation and git diff --check passed. Browser measured the same product image at 300x225 in both sections, background-size cover and background-position 50% 50%. No commit or push.
+
+## 2026-10-19 — Top Products image-frame parity
+
+- Matched Top Products to the previously approved Trend/Popular image rules on desktop/mobile: 300px cards bounded by available width, 4:3 image frames, centered nonrepeating cover backgrounds and automatic card/slider heights.
+- Validation: typecheck, desktop/mobile SCSS compilation and diff check passed; browser measured Trend, Popular and Top image frames at 300x225 with cover and 50% 50% positioning. No commit or push.
+
+## 2026-10-19 — Signup country picker and phone format validation
+
+- Added a country/calling-code picker to the existing desktop signup form, using libphonenumber-js for country-aware validation and E.164 normalization before the existing signup request. International input can select its country automatically; changing the picker clears the previous number. Invalid numbers block signup and show localized feedback. Country names are bundled English labels; interface/help text is localized in en/uz/kr/ru. Removed credential-bearing input logs from the join page.
+- This is format validation only: no SMS provider, paid service, OTP flow or phone-ownership verification was added. Backend/API and existing stored phone values are unchanged. Legacy local-format phone strings are not migrated or canonicalized server-side; cross-format uniqueness remains a backend follow-up. The pre-existing mobile login placeholder remains outside this phase.
+- Validation: frontend typecheck, all 28 tests (including five new phone/signup cases), module SCSS compilation and diff check passed. Browser verified the default KR picker, UZ selection, invalid-number feedback and automatic KR selection from international input. No actual signup, account/database change, commit or push.
