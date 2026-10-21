@@ -6,7 +6,7 @@ chmod 700 /home/olmos-preview
 getent passwd olmos-preview-db >/dev/null || useradd --system --no-create-home --shell /usr/sbin/nologin olmos-preview-db
 install -d -m 700 /etc/olmos-preview
 install -d -m 750 -o olmos-preview-db -g olmos-preview-db /var/lib/olmos-preview-db
-install -d -m 700 -o olmos-preview -g olmos-preview /home/olmos-preview/{api/releases,web/releases,incoming,shared/uploads}
+install -d -m 700 -o olmos-preview -g olmos-preview /home/olmos-preview/{api,web,shared,api/releases,web/releases,incoming,shared/uploads}
 if [ ! -x /opt/olmos-preview-mongo-8.0.34/mongod ]; then
   preview_tmp=$(mktemp -d)
   trap 'rm -rf "$preview_tmp"' EXIT
