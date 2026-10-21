@@ -69,6 +69,22 @@ describe('Product migration contract', () => {
         expect(pipeline[1].$sort).toEqual({ productWeight: -1 });
     });
 
+    it.each([
+        ['minimum only', { start: 100 }, { start: 1.25 }, { $gte: 100 }, { $gte: 1.25 }],
+        ['maximum only', { end: 200 }, { end: 2.75 }, { $lte: 200 }, { $lte: 2.75 }],
+        ['zero limits', { start: 0 }, { end: 0 }, { $gte: 0 }, { $lte: 0 }],
+        ['empty ranges', {}, {}, undefined, undefined],
+        ['null bounds', { start: null, end: 200 }, { start: 1.25, end: null }, { $lte: 200 }, { $gte: 1.25 }],
+        ['omitted ranges', undefined, undefined, undefined, undefined],
+    ])('supports independent inclusive range bounds: %s', async (_label, pricesRange, weightsRange, priceMatch, weightMatch) => {
+        const storage = aggregateModel();
+        const service = new ProductService(storage as any, {} as any, {} as any, {} as any);
+        await service.getProducts(null as any, { page: 1, limit: 10, search: { pricesRange, weightsRange } } as any);
+        const match = storage.aggregate.mock.calls[0][0][0].$match;
+        expect(match.productPrice).toEqual(priceMatch);
+        expect(match.productWeight).toEqual(weightMatch);
+    });
+
     it('uses product type filters for admin queries', async () => {
         const storage = aggregateModel();
         const service = new ProductService(storage as any, {} as any, {} as any, {} as any);

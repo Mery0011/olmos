@@ -167,14 +167,21 @@ export class ProductService {
         if (genderList && genderList.length) match.productGender = { $in: genderList };
         if (typeList && typeList.length) match.productType = { $in: typeList };
 
-        if (pricesRange)
-            match.productPrice = { $gte: pricesRange.start, $lte: pricesRange.end };
+        const priceBounds = this.rangeBounds(pricesRange);
+        if (priceBounds) match.productPrice = priceBounds;
         if (periodsRange)
             match.createdAt = { $gte: periodsRange.start, $lte: periodsRange.end };
-        if (weightsRange)
-            match.productWeight = { $gte: weightsRange.start, $lte: weightsRange.end };
+        const weightBounds = this.rangeBounds(weightsRange);
+        if (weightBounds) match.productWeight = weightBounds;
 
         if (text) match.productTitle = { $regex: new RegExp(escapeRegExp(text), 'i') };
+    }
+
+    private rangeBounds(range?: { start?: number | null; end?: number | null }): T | undefined {
+        const bounds: T = {};
+        if (range?.start != null) bounds.$gte = range.start;
+        if (range?.end != null) bounds.$lte = range.end;
+        return Object.keys(bounds).length ? bounds : undefined;
     }
     public async getFavorites(memberId: ObjectId, input: OrdinaryInquiry): Promise<Products> {
         return await this.likeService.getFavoriteProducts(memberId, input);

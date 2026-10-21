@@ -55,20 +55,20 @@ export class ProductInput {
 
 @InputType()
 export class PricesRange {
-    @Field(() => Int)
-    start: number;
+    @Field(() => Int, { nullable: true })
+    start?: number;
 
-    @Field(() => Int)
-    end: number;
+    @Field(() => Int, { nullable: true })
+    end?: number;
 }
 
 @InputType()
 export class WeightsRange {
-    @Field(() => Number)
-    start: number;
+    @Field(() => Number, { nullable: true })
+    start?: number;
 
-    @Field(() => Number)
-    end: number;
+    @Field(() => Number, { nullable: true })
+    end?: number;
 }
 
 @InputType()
