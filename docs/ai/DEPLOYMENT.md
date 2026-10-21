@@ -46,6 +46,14 @@ Updated: 2026-10-22 (Asia/Seoul). This records actual preparation, not a complet
 - Added /etc/logrotate.d/olmos for daily rotation of shared *.log files, seven rotations, compression and copytruncate under ubuntu; debug validation passed. Ubuntu's packaged Nginx rotation remains in place.
 - Final checks: pinned runtime versions, nginx -t, local JSON health response, systemd active/enabled states, empty PM2 list, private environment modes and listening sockets. No public HTTP/HTTPS listener or application process is running. DNS recheck still shows only www A record.
 
+## HTTP certificate preparation — 2026-10-22
+
+- Installed Ubuntu Certbot 2.9.0 and the Nginx plugin; certbot.timer is enabled. No certificate/account has been requested yet because apex/api DNS is not present.
+- Added /etc/nginx/sites-available/olmos-acme and enabled it after nginx -t passed. Public HTTP port 80 now serves ONLY the ACME challenge webroot /var/www/olmos-acme for olmos.kr/www/api; all other paths return 503 while the app is undeployed. Unknown Host values are rejected with 444. The previous local readiness endpoint on 127.0.0.1:8080 remains available. HTTPS port 443 is not listening yet.
+- Verified external HTTP reachability at www.olmos.kr/.well-known/acme-challenge/ using a temporary readiness file: status 200 and exact expected response body. This verifies the effective port-80 route through Lightsail/UFW/Nginx; AWS firewall configuration itself and port 443 are still unverified. Removed the temporary probe file afterward.
+- Authoritative Gabia DNS still has no apex A and no api A record. Native Chrome control failed because Computer Use permissions are not granted, so user action in the Gabia web panel was requested; any browser can be used. Browser preference is not a technical requirement of the deployment.
+- Dependency remediation is still a release gate. Automatic approval review rejected the proposed frontend major-version upgrade/removals as too broad without explicit approval; no package, lockfile or application source change was executed. DEPENDENCY_UPGRADE_PLAN.md records exact proposed frontend/backend versions, proven unused dependency removals, compatibility tests and rollback plan. User asked which alternative is preferable; recommended approving the staged upgrade, but that question is not approval. Wait for explicit approval before these changes.
+
 ## Next steps
 
 1. Link persistent shared uploads into future app releases; never replace this directory during deployment.

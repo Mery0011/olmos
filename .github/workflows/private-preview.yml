@@ -34,3 +34,33 @@ jobs:
           path: artifact/*
           retention-days: 1
           if-no-files-found: error
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PREVIEW_KEY: ${{ secrets.PREVIEW_SSH_KEY }}
+      PREVIEW_KNOWN_HOSTS: ${{ secrets.PREVIEW_KNOWN_HOSTS }}
+      PREVIEW_HOST: 54.252.47.39
+      COMPONENT: api
+      RELEASE: ${{ github.sha }}-${{ github.run_id }}
+    steps:
+      - name: Download checked build from this run
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "preview-$COMPONENT-$GITHUB_SHA" --dir artifact
+      - name: Install SSH-only preview and verify health
+        run: |
+          set -euo pipefail
+          umask 077
+          preview_ssh=$(mktemp -d)
+          trap 'rm -rf "$preview_ssh"' EXIT
+          printf '%s\n' "$PREVIEW_KEY" > "$preview_ssh/key"
+          printf '%s\n' "$PREVIEW_KNOWN_HOSTS" > "$preview_ssh/known_hosts"
+          cd artifact
+          sha256sum --check "$COMPONENT.tar.gz.sha256"
+          scp -i "$preview_ssh/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$preview_ssh/known_hosts" "$COMPONENT.tar.gz" "olmos-preview@$PREVIEW_HOST:incoming/$COMPONENT-$RELEASE.tar.gz"
+          scp -i "$preview_ssh/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$preview_ssh/known_hosts" "$COMPONENT.tar.gz.sha256" "olmos-preview@$PREVIEW_HOST:incoming/$COMPONENT-$RELEASE.tar.gz.sha256"
+          ssh -i "$preview_ssh/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$preview_ssh/known_hosts" "olmos-preview@$PREVIEW_HOST" "/usr/local/libexec/olmos-preview-deploy $COMPONENT $RELEASE"
