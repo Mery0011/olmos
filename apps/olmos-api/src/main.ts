@@ -16,7 +16,7 @@ async function bootstrap() {
   app.use('/uploads', express.static('./uploads'));
 
   app.useWebSocketAdapter(new WsAdapter(app));
-  await app.listen(process.env.PORT_API ?? 3000);
+  await app.listen(process.env.PORT_API ?? 3000, process.env.HOST_API ?? '0.0.0.0');
 }
 
 bootstrap();
