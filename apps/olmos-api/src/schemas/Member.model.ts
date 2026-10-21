@@ -1,5 +1,6 @@
 import { Schema } from "mongoose";
 import { MemberAuthType, MemberStatus, MemberType, ExpertSpecialty } from "../libs/enums/member.enum";
+import { getCountries } from 'libphonenumber-js/max';
 
 const MemberSchema = new Schema({
     memberType: {
@@ -22,6 +23,14 @@ const MemberSchema = new Schema({
         type: String,
         index: { unique: true, sparse: true },
         required: true,
+    },
+
+    // Signup phone region is write-once, including when the phone is later changed.
+    memberCountry: {
+        type: String,
+        enum: [...getCountries(), null],
+        default: null,
+        immutable: true,
     },
 
     memberNick: {

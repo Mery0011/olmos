@@ -22,6 +22,9 @@ export class Member {
     @Field(() => String)
     memberPhone: string;
 
+    @Field(() => String, { nullable: true })
+    memberCountry?: string | null;
+
     @Field(() => String)
     memberNick: string;
 

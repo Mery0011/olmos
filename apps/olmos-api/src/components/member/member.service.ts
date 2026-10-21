@@ -17,6 +17,7 @@ import { LikeService } from '../like/like.service';
 import { ViewInput } from '../../libs/dto/view/view.input';
 import { Follower, Following, MeFollowed } from '../../libs/dto/follow/follow';
 import { lookupAuthMemberLiked } from '../../libs/config';
+import { signupCountryFromPhone } from '../../libs/member-country';
 
 @Injectable()
 export class MemberService {
@@ -31,7 +32,8 @@ export class MemberService {
     public async signup(input: MemberInput): Promise<Member> {
         input.memberPassword = await this.authService.hashPassword(input.memberPassword);
         try {
-            const result = await this.memberModel.create(input);
+            // Derive on the server once; ignore any client-supplied country.
+            const result = await this.memberModel.create({ ...input, memberCountry: signupCountryFromPhone(input.memberPhone) });
             result.accessToken = await this.authService.createToken(result);
             return result;
         } catch (err) {
