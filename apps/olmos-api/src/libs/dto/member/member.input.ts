@@ -3,6 +3,7 @@ import { MemberAuthType, MemberStatus, MemberType } from "../../enums/member.enu
 import { IsIn, IsNotEmpty, IsOptional, Length, Min } from 'class-validator'
 import { availableExpertSorts, availableMemberSorts } from "../../config";
 import { Direction } from "../../enums/common.enum";
+import { IsMemberPhone } from '../../validators/member-phone.validator';
 
 @InputType()
 export class MemberInput {
@@ -17,6 +18,7 @@ export class MemberInput {
     memberPassword: string;
 
     @IsNotEmpty()
+    @IsMemberPhone()
     @Field(() => String)
     memberPhone: string;
 

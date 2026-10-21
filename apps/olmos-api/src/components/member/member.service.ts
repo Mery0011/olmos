@@ -18,6 +18,7 @@ import { ViewInput } from '../../libs/dto/view/view.input';
 import { Follower, Following, MeFollowed } from '../../libs/dto/follow/follow';
 import { lookupAuthMemberLiked } from '../../libs/config';
 import { signupCountryFromPhone } from '../../libs/member-country';
+import { isValidMemberPhone, MEMBER_PHONE_ERROR } from '../../libs/member-phone';
 
 @Injectable()
 export class MemberService {
@@ -30,6 +31,7 @@ export class MemberService {
     ) { }
 
     public async signup(input: MemberInput): Promise<Member> {
+        if (!isValidMemberPhone(input.memberPhone)) throw new BadRequestException(MEMBER_PHONE_ERROR);
         input.memberPassword = await this.authService.hashPassword(input.memberPassword);
         try {
             // Derive on the server once; ignore any client-supplied country.
@@ -211,6 +213,8 @@ export class MemberService {
     }
 
     private buildMemberUpdate(input: MemberUpdate, admin = false): T {
+        if (input.memberPhone !== undefined && !isValidMemberPhone(input.memberPhone))
+            throw new BadRequestException(MEMBER_PHONE_ERROR);
         const fields: (keyof MemberUpdate)[] = [
             'memberPhone', 'memberNick', 'memberPassword', 'memberFullName',
             'memberImage', 'memberAddress', 'memberDesc', 'expertSpecialty',
