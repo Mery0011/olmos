@@ -9,6 +9,9 @@ registerEnumType(MemberType, {
     name: 'MemberType',
 });
 
+// Public signup must never grant administrative privileges.
+export const publicSignupMemberTypes = [MemberType.USER, MemberType.EXPERT];
+
 export enum MemberStatus {
     ACTIVE = 'ACTIVE',
     BLOCK = 'BLOCK',

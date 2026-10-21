@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from "@nestjs/graphql";
-import { MemberAuthType, MemberStatus, MemberType } from "../../enums/member.enum";
+import { MemberAuthType, MemberStatus, MemberType, publicSignupMemberTypes } from "../../enums/member.enum";
 import { IsIn, IsNotEmpty, IsOptional, Length, Min } from 'class-validator'
 import { availableExpertSorts, availableMemberSorts } from "../../config";
 import { Direction } from "../../enums/common.enum";
@@ -23,6 +23,7 @@ export class MemberInput {
     memberPhone: string;
 
     @IsOptional()
+    @IsIn(publicSignupMemberTypes)
     @Field(() => MemberType, { nullable: true })
     memberType?: MemberType;
 

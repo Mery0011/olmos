@@ -4,7 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member';
 import { ExpertsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
-import { MemberStatus, MemberType, ExpertSpecialty } from '../../libs/enums/member.enum';
+import { MemberStatus, MemberType, ExpertSpecialty, publicSignupMemberTypes } from '../../libs/enums/member.enum';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { AuthService } from '../auth/auth.service';
 import { MemberUpdate } from '../../libs/dto/member/member.update';
@@ -32,11 +32,22 @@ export class MemberService {
     ) { }
 
     public async signup(input: MemberInput): Promise<Member> {
+        const memberType = input.memberType ?? MemberType.USER;
+        if (!publicSignupMemberTypes.includes(memberType)) {
+            throw new BadRequestException('This account type is not allowed for signup.');
+        }
         if (!isValidMemberPhone(input.memberPhone)) throw new BadRequestException(MEMBER_PHONE_ERROR);
-        input.memberPassword = await this.authService.hashPassword(input.memberPassword);
+        const memberPassword = await this.authService.hashPassword(input.memberPassword);
         try {
             // Derive on the server once; ignore any client-supplied country.
-            const result = await this.memberModel.create({ ...input, memberCountry: signupCountryFromPhone(input.memberPhone) });
+            const result = await this.memberModel.create({
+                memberNick: input.memberNick,
+                memberPassword,
+                memberPhone: input.memberPhone,
+                memberAuthType: input.memberAuthType,
+                memberType,
+                memberCountry: signupCountryFromPhone(input.memberPhone),
+            });
             result.accessToken = await this.authService.createToken(result);
             return result;
         } catch (err) {
