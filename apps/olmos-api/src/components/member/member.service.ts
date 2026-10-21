@@ -19,6 +19,7 @@ import { Follower, Following, MeFollowed } from '../../libs/dto/follow/follow';
 import { lookupAuthMemberLiked } from '../../libs/config';
 import { signupCountryFromPhone } from '../../libs/member-country';
 import { isValidMemberPhone, MEMBER_PHONE_ERROR } from '../../libs/member-phone';
+import { length as hasValidLength } from 'class-validator';
 
 @Injectable()
 export class MemberService {
@@ -69,7 +70,7 @@ export class MemberService {
                     memberStatus: MemberStatus.ACTIVE,
                     ...this.specialtyFilter(input),
                 },
-                { $set: this.buildMemberUpdate(input) },
+                { $set: await this.buildMemberUpdate(input) },
                 { new: true },
             )
             .exec();
@@ -199,7 +200,7 @@ export class MemberService {
     }
 
     public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
-        const result = await this.memberModel.findOneAndUpdate({ _id: input._id, ...this.specialtyFilter(input) }, { $set: this.buildMemberUpdate(input, true) }, { new: true }).exec();
+        const result = await this.memberModel.findOneAndUpdate({ _id: input._id, ...this.specialtyFilter(input) }, { $set: await this.buildMemberUpdate(input, true) }, { new: true }).exec();
         if (!result) throw new NotFoundException(Message.UPDATE_FAILED);
         return result;
     }
@@ -212,7 +213,7 @@ export class MemberService {
         return { memberType: MemberType.EXPERT };
     }
 
-    private buildMemberUpdate(input: MemberUpdate, admin = false): T {
+    private async buildMemberUpdate(input: MemberUpdate, admin = false): Promise<T> {
         if (input.memberPhone !== undefined && !isValidMemberPhone(input.memberPhone))
             throw new BadRequestException(MEMBER_PHONE_ERROR);
         const fields: (keyof MemberUpdate)[] = [
@@ -222,7 +223,15 @@ export class MemberService {
         if (admin) fields.push('memberType', 'memberStatus');
         const update: T = {};
         for (const field of fields) {
-            if (Object.prototype.hasOwnProperty.call(input, field) && input[field] !== undefined) update[field] = input[field];
+            if (!Object.prototype.hasOwnProperty.call(input, field) || input[field] === undefined) continue;
+            if (field === 'memberPassword') {
+                const password = input.memberPassword;
+                if (typeof password !== 'string' || !hasValidLength(password, 5, 12))
+                    throw new BadRequestException('Password must be between 5 and 12 characters.');
+                update.memberPassword = await this.authService.hashPassword(password);
+            } else {
+                update[field] = input[field];
+            }
         }
         return update;
     }

@@ -28,7 +28,7 @@ export class MemberUpdate {
     @Field(() => String, { nullable: true })
     memberNick?: string;
 
-    @IsOptional()
+    @ValidateIf((_object, value) => value !== undefined)
     @Length(5, 12)
     @Field(() => String, { nullable: true })
     memberPassword?: string;
