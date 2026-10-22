@@ -608,3 +608,9 @@ Remaining legacy-word matches are limited to dated migration history, AI-instruc
 
 - Updated the existing local prototype to use “Pay now”, then “Payment confirmed” / “Your order will be sent today.” only after a successful order response. Removed visible demo labels on bag/checkout/history, retaining demo-only backend records and no real payment or dispatch behavior. Added four-locale copy and updated the existing checkout success assertions. No CSS, API, dependencies, deployment or data changes.
 - Validation: frontend typecheck and all six focused commerce tests passed. Interactive browser/device review remains unavailable under the previously recorded local-listener restriction.
+
+## 2026-10-23 — Checked production update and rollback preparation
+
+- Verified current application commits are on GitHub. Backend Actions run 39826509242 succeeded. Public-compatible frontend workflow did not include storefront changes in its trigger paths; added the missing source/build paths and manual dispatch.
+- Added production artifact promotion with immutable releases, exact artifact/hash/build checks, API-first activation, authenticated-order guard smoke check, public route/catalog/image reads and two-service rollback. Keeps env, credentials, uploads, Nginx and batch unchanged. Added laptop one-command orchestration with safe English commits/all-branch sync and exact-SHA GitHub build waiting/download checks.
+- Local read-only orchestration preflight passed; production promotion tests cover artifact hashes/identity, archive traversal/links/env rejection, atomic links, exact route build IDs, full rollback after frontend failure and rejecting a missing order schema as an auth check. No live deployment, SSH execution, production order or payment performed by the agent; operator execution remains required by the session restrictions. Details in DEPLOYMENT.md.
