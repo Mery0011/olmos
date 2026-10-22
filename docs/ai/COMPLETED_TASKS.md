@@ -538,3 +538,61 @@ Remaining legacy-word matches are limited to dated migration history, AI-instruc
 - Prepared dedicated preview Unix/DB users, a loopback MongoDB 8.0.34 verified against the official archive SHA-256, root-owned environment files and isolated systemd/Nginx configuration. Seeded a new local OlmosPreview database with sanitized demo members, not original passwords/phones/profile photos. Prepared exactly 20 catalog/post-referenced images and verified their hashes. Production data was read only during seed preparation.
 - Automatic approval review rejected a proposed whole-folder media copy because it could include personal images. Replaced it with an explicit referenced-product/post-only archive; no member images copied.
 - Deployment helper validates release identity, artifact checksum and archive containment; restores the previous release after failed startup. Three focused tests passed on server Python 3.12 (local macOS Python is older and cannot run this helper). GitHub deploy steps and private SSH credentials prepared; first app activation and browser checks still pending at this entry.
+
+
+### Private preview activation verification
+
+- Both GitHub build+deploy jobs succeeded (API 39659745994, frontend 39659240298). First API deployment exposed a root-owned parent-directory permission issue; corrected installer ownership and redeployed successfully.
+- API/web services active+enabled and all app/database sockets loopback-only. Verified public ports closed, production env inaccessible, effective outbound filtering and local DB connectivity.
+- Smoke checks passed: demo login/country, four independent price/weight range variants, 20 image URLs, real authenticated multipart upload and WebSocket echo. Test upload cleaned up.
+- Desktop homepage content/chat loaded; mobile 390px homepage had no horizontal overflow/content failure. Desktop 1280px overflow remains an observed UI limitation; no UI or dependency changes made in this phase. See DEPLOYMENT.md for scope and remaining public release gates.
+
+
+## 2026-10-22 — Public DNS and HTTPS preparation completed
+
+- Saved missing @/api A records in Gabia; authoritative/public DNS returned the server IP for apex/www/api.
+- Issued and activated the three-host Let's Encrypt certificate, HTTP redirects and HTTPS preparation-only responses. Existing SSH-only preview stays isolated; no public app proxy or database change.
+- Added deploy/tls activation/config/renewal-hook sources. Validated shell syntax, live Nginx configuration/reload, certificate SANs/expiry/private-key mode, external trusted HTTPS connections and renewal dry-run including the reload hook. No application source/dependency changes, so application type/build tests were not repeated for this server-configuration phase.
+- See DEPLOYMENT.md for actual results and remaining production/security gates.
+
+
+## 2026-10-22 — Replacement Atlas and internal backend activation
+
+- Saved and visually verified Active Atlas access for Lightsail 54.252.47.39/32 after user confirmation. Preserved existing IP access.
+- User updated the server API environment to the new cluster's single Olmos database. User-run read-only driver probe returned 16 products / 8 members.
+- Added `deploy/internal-api/install.sh` for separate loopback API activation from the previously checked GitHub CI artifact, preserving preview, shared media and public maintenance routing. Includes configuration/Atlas preflight, first-install guards, health/bind verification, startup enablement, JWT secret replacement, and failed-activation cleanup without database rollback.
+- Local validation: `bash -n deploy/internal-api/install.sh` passed. Agent could not SSH due session network policy. User-run installer output reports backend active, Atlas Olmos, HTTP health OK and 127.0.0.1:3007 listener. No independent remote retest or boot test claimed.
+- Frontend/public release remains pending. Exposed Atlas credential rotation and existing dependency security release gates remain unresolved.
+
+
+## 2026-10-22 — Internal frontend deployment preparation
+
+- Prepared a separate GitHub internal frontend build/stage workflow, same-origin WebSocket resolution for production/tunnel hosts, and a checked first-install script with internal-only gateway and rollback. No desktop/mobile design or dependency changes.
+- Local checks: frontend typecheck passed; all 66 tests passed after adapting the chat test harness to load the actual new helper; lint passed with existing warnings; installer Bash/embedded Python syntax and workflow YAML parsed; git diff whitespace check passed. Linux build, GitHub staging, remote installation and browser verification are pending user-terminal push/activation because agent network/CLI authentication is unavailable.
+
+
+## 2026-10-22 — Internal frontend runtime activation
+
+- GitHub run 39750142212 for frontend dd59355 succeeded (build and stage). User then installed the checked artifact through the supplied first-install script.
+- User-run output verifies checksum/configuration, nginx syntax, catalog and first-product image reads, frontend HTTP health, active service and 127.0.0.1:14400 internal gateway. Service enablement succeeded.
+- Public maintenance and original preview preserved. Browser/auth/chat/mobile checks, exposed database credential rotation and dependency security release gates remain pending; internal activation is not a public release.
+
+
+## 2026-10-22 — User-requested dependency rollback
+
+- User chose to continue with old versions. Restored only the seven uncommitted frontend upgrade files to dd59355; frontend git status is clean and committed internal-deployment work is retained.
+- Restored installed dependencies from the original lockfile using offline Yarn with cached packages. Read-back versions: Next 14.2.0, TypeScript 4.9.5, Axios 0.27.2. Typecheck passed; all 66 tests passed.
+- No server restart/release change or database write. Existing dependency security findings remain unresolved; no clean audit claimed. Exposed Atlas credential rotation remains a separate pending deployment task.
+
+
+## 2026-10-22 — Server Atlas credential update
+
+- User executed the prepared hidden-input helper. Reported result: new Atlas credential OK, 16 products / 8 members, server API env updated and backend restart/HTTP health OK. No data/upload/JWT/frontend changes.
+- Local connection/Compass updates and a post-rotation browser check remain pending. Old dependency versions retained by explicit user request; no clean dependency audit claimed.
+
+
+## 2026-10-22 — Olmos public-domain cutover
+
+- Revised readiness polling after an initial successful syntax check/rollback. Operator rerun passed HTTPS/redirect/API/media/WSS checks and activated public routing. Backup /var/backups/olmos-public-o8IvhN2X/olmos-acme retained.
+- Agent independently verified public https://olmos.kr homepage and 16-product catalog, loaded data/media, guest chat connection, no captured console warnings/errors, and 390px homepage without horizontal overflow. Screenshot /private/tmp/olmos-public-live.jpg. No app source/dependency/data changes in cutover.
+- Known remaining items: retained old dependency security findings, existing desktop overflow, comprehensive production-domain authenticated/device testing, routine backups/monitoring, and future production promotion automation. Public online status does not mean all security findings are resolved.
