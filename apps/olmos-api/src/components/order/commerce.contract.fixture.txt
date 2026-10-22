@@ -1,0 +1,26 @@
+import { gql } from '@apollo/client';
+
+export const CART_PRODUCTS = gql`
+ query CartProducts($input: CartProductsInput!) {
+  getCartProducts(input: $input) { _id productTitle productPrice productImages productStatus }
+ }
+`;
+const ORDER_FIELDS = gql`
+ fragment ShopOrderFields on ShopOrder {
+  _id orderNumber status paymentMethod isDemo currency subtotalMinor shippingMinor totalMinor createdAt
+  items { productId title image quantity unitPriceMinor }
+  shipping { recipient phone country city address postalCode }
+ }
+`;
+export const CREATE_DEMO_ORDER = gql`
+ ${ORDER_FIELDS}
+ mutation CreateDemoOrder($input: CreateDemoOrderInput!) { createDemoOrder(input: $input) { ...ShopOrderFields } }
+`;
+export const MY_ORDERS = gql`
+ ${ORDER_FIELDS}
+ query MyOrders { getMyOrders { ...ShopOrderFields } }
+`;
+export const MY_ORDER = gql`
+ ${ORDER_FIELDS}
+ query MyOrder($orderId: String!) { getMyOrder(orderId: $orderId) { ...ShopOrderFields } }
+`;

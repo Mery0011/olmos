@@ -12,10 +12,16 @@ import { WithoutGuard } from '../auth/guards/without.guard';
 import { shapeIntoMongoObjectId } from '../../libs/config';
 import { ProductUpdate } from '../../libs/dto/product/product.update';
 import { AuthGuard } from '../auth/guards/auth.guard';
+import { CartProductsInput } from '../../libs/dto/product/cart.input';
 
 @Resolver()
 export class ProductResolver {
     constructor(private readonly productService: ProductService) { }
+
+    @Query(() => [Product])
+    public async getCartProducts(@Args('input') input: CartProductsInput): Promise<Product[]> {
+        return this.productService.getCartProducts(input.productIds);
+    }
 
     @Roles(MemberType.EXPERT)
     @UseGuards(RolesGuard)

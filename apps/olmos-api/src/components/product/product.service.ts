@@ -27,6 +27,18 @@ export class ProductService {
         private likeService: LikeService
     ) { }
 
+    public async getCartProducts(productIds: string[]): Promise<Product[]> {
+        if (!Array.isArray(productIds) || productIds.length < 1 || productIds.length > 50 ||
+            productIds.some(id => typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id))) {
+            throw new BadRequestException('Invalid shopping bag');
+        }
+        // Read current public catalog values without recording views or returning deleted products.
+        return this.productModel.find({
+            _id: { $in: productIds.map(shapeIntoMongoObjectId) },
+            productStatus: { $in: [ProductStatus.ACTIVE, ProductStatus.SOLD] },
+        }).lean().exec();
+    }
+
     public async createProduct(input: ProductInput): Promise<Product> {
         try {
             const result = await this.productModel.create(input);

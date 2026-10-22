@@ -9,6 +9,7 @@ import { FollowModule } from './follow/follow.module';
 import { BoardArticleModule } from './board-article/board-article.module';
 import { NoticeModule } from './notice/notice.module';
 import { FaqModule } from './faq/faq.module';
+import { OrderModule } from './order/order.module';
 
 @Module({
   imports: [MemberModule,
@@ -21,6 +22,7 @@ import { FaqModule } from './faq/faq.module';
     FollowModule,
     FaqModule,
     NoticeModule,
+    OrderModule,
   ]
 })
 export class ComponentsModule { }
