@@ -38,7 +38,21 @@ The user requested shopping bag, orders and payments, then explicitly chose **Vi
 
 Real payment would be separate authorized work: select an eligible merchant provider, hosted payment collection and signed provider verification; add proper inventory/reservation, shipping/tax/cancellation/refund and operational policies before accepting actual money. The present demo confirmation is not payment verification.
 
+## 2026-11-12 — Account-scoped browser bags
+
+- Supersedes the original shared `olmos.cart.v1` behavior above. Bags now use `olmos.cart.v2:member:<memberId>` or a separate `olmos.cart.v2:guest` entry. Logout/account changes switch the visible bag instead of exposing the previous member's items; returning to the account restores its own saved quantities.
+- The store subscribes to Apollo member/loading changes, hides guest data during initial identity restoration and checks the active identity before mutations. Current-owner storage events still update other mounted bag consumers. Storage-denied/quota failures retain separate in-memory bags per owner for the current page lifetime.
+- Existing v1 bags are not imported because their owner cannot be determined safely. Guest bags are not automatically merged into an account. Storage remains browser-local, not a server cart or cross-device feature.
+- API order ownership and checkout contracts remain unchanged. Typecheck, all 78 frontend tests and lint passed (existing native-image warnings). No production deployment or database change was performed.
+
 ## 2026-10-23 — Requested prototype confirmation copy
 
 - User explicitly requested simulating a completed payment and same-day dispatch message. Removed visible demo-only banners/card labels in the local cart, checkout and order screens. Payment button reads “Pay now”; after successful order creation the confirmation reads “Payment confirmed” and “Your order will be sent today.” The confirmation is not displayed before saving or on a failed request. Added corresponding en/kr/ru/uz labels.
 - This changes prototype presentation only. The API remains `createDemoOrder`, records remain DEMO_CONFIRMED / DEMO_VISA / isDemo=true, and no payment capture, inventory change or dispatch integration exists. These visible messages do not establish actual payment or shipment. No production promotion was performed.
+
+## 2026-11-12 — Cross-tab session protection
+
+- App-level storage/focus/pageshow/visibility listeners detect a token belonging to another member, or logout in another tab. The stale member is cleared immediately and the affected tab reloads to reset private UI/cache/connection state. Token changes that still match the current member do not force a reload.
+- Checkout requires a valid unexpired token matching the displayed member, binds that exact token/member in operation context, rechecks after retry-ID generation and lets Apollo reject mismatched context before any network forwarding. This guard does not rely on the storage event arriving first.
+- Disposed or changed-session checkout work cannot submit after preparation, display a late confirmation or clear another member's bag. No changes to server order ownership, payment simulation or database contracts.
+- All 90 frontend tests, typecheck and lint passed (existing native-image warnings). Validation used isolated mocked transport/storage and DOM components, not production transactions or new visual device checks. Local changes only; deployment remains separate.
